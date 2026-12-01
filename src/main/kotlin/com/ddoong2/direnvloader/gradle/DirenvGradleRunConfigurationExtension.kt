@@ -18,7 +18,6 @@ import org.jetbrains.plugins.gradle.service.execution.GradleRunConfiguration
 // updateVMParameters는 ExternalSystemRunnableState.execute가 실행 task를 만들기 직전에 매번 호출하므로,
 // 여기서 둔 값이 task → GradleExecutionSettings로 복사돼 DirenvGradleTaskManagerExtension에 전달된다
 class DirenvGradleRunConfigurationExtension : ExternalSystemRunConfigurationExtension() {
-
     override fun isApplicableFor(configuration: ExternalSystemRunConfiguration): Boolean = configuration is GradleRunConfiguration
 
     override fun updateVMParameters(
@@ -53,21 +52,26 @@ class DirenvGradleRunConfigurationExtension : ExternalSystemRunConfigurationExte
             remote: Boolean = false,
             notifyRemote: () -> Unit = {},
             load: (DirenvSettings) -> Map<String, String>,
-        ): Map<String, String>? = when {
-            settings == null -> current
-            !settings.enabled -> null
-            // 원격 target에는 로컬 .envrc 값을 넣지 않으므로(로컬 실행에만 적용) direnv도 실행하지 않는다
-            remote -> {
-                notifyRemote()
-                null
+        ): Map<String, String>? =
+            when {
+                settings == null -> current
+                !settings.enabled -> null
+                // 원격 target에는 로컬 .envrc 값을 넣지 않으므로(로컬 실행에만 적용) direnv도 실행하지 않는다
+                remote -> {
+                    notifyRemote()
+                    null
+                }
+                else -> load(settings)
             }
-            else -> load(settings)
-        }
 
         // IDE가 실행 직전에 원격 실행을 가르는 것과 같은 판정(ExternalSystemRunnableState의 ExternalSystemExecutionAware.isRemoteRun)
         @JvmStatic
-        internal fun isRemoteRun(configuration: ExternalSystemRunConfiguration, project: Project): Boolean =
-            ExternalSystemExecutionAware.getExtensions(configuration.settings.externalSystemId)
+        internal fun isRemoteRun(
+            configuration: ExternalSystemRunConfiguration,
+            project: Project,
+        ): Boolean =
+            ExternalSystemExecutionAware
+                .getExtensions(configuration.settings.externalSystemId)
                 .any { it.isRemoteRun(configuration, project) }
     }
 }

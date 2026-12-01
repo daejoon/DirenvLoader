@@ -16,14 +16,19 @@ import java.io.File
 
 // Run Configuration에 direnv 환경변수 주입 기능을 추가하는 Extension
 class DirenvRunConfigurationExtension : RunConfigurationExtension() {
-
     override fun getSerializationId(): String = SERIALIZATION_ID
 
-    override fun readExternal(runConfiguration: RunConfigurationBase<*>, element: Element) {
+    override fun readExternal(
+        runConfiguration: RunConfigurationBase<*>,
+        element: Element,
+    ) {
         runConfiguration.putCopyableUserData(DirenvSettings.KEY, DirenvSettingsSerializer.read(element))
     }
 
-    override fun writeExternal(runConfiguration: RunConfigurationBase<*>, element: Element) {
+    override fun writeExternal(
+        runConfiguration: RunConfigurationBase<*>,
+        element: Element,
+    ) {
         DirenvSettingsSerializer.write(runConfiguration.getCopyableUserData(DirenvSettings.KEY), element)
     }
 
@@ -39,8 +44,7 @@ class DirenvRunConfigurationExtension : RunConfigurationExtension() {
         return settings?.enabled == true
     }
 
-    override fun <T : RunConfigurationBase<*>> createEditor(configuration: T): SettingsEditor<T> =
-        DirenvSettingsEditor()
+    override fun <T : RunConfigurationBase<*>> createEditor(configuration: T): SettingsEditor<T> = DirenvSettingsEditor()
 
     // direnv 환경변수를 Java 실행 파라미터에 주입
     @Throws(ExecutionException::class)
@@ -68,9 +72,11 @@ class DirenvRunConfigurationExtension : RunConfigurationExtension() {
         internal fun moduleContentRoots(configuration: RunConfigurationBase<*>): List<String> {
             val module = (configuration as? ModuleBasedConfiguration<*, *>)?.configurationModule?.module ?: return emptyList()
             // ReadAction.compute는 2026.1부터 deprecated이고 대체 API(computeBlocking)는 251에 없어, 두 버전 모두 있는 API를 쓴다
-            return ApplicationManager.getApplication().runReadAction(Computable {
-                if (module.isDisposed) emptyList() else ModuleRootManager.getInstance(module).contentRoots.map { it.path }
-            })
+            return ApplicationManager.getApplication().runReadAction(
+                Computable {
+                    if (module.isDisposed) emptyList() else ModuleRootManager.getInstance(module).contentRoots.map { it.path }
+                },
+            )
         }
 
         // Node 확장도 같은 ID로 저장해 RC 종류와 관계없이 같은 XML 형식을 쓴다

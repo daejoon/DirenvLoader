@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class DirenvMavenExecutionConfiguratorProviderTest {
-
     // Direnv가 꺼진 RC는 configurator를 만들지 않아 direnv를 실행하지 않는다
     @Test
     fun configuratorFor_disabled_returnsNull() {

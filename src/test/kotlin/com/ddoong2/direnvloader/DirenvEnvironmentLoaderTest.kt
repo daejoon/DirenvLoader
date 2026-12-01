@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test
 import java.io.File
 
 class DirenvEnvironmentLoaderTest {
-
     private val workDir = File("/tmp/project")
 
     // 테스트용 direnv CLI: 설치 여부·export 결과·발생시킬 예외를 지정하고 allow 호출을 기록한다
@@ -17,10 +16,13 @@ class DirenvEnvironmentLoaderTest {
         private val exportError: DirenvException? = null,
     ) : DirenvCli {
         val allowedDirs = mutableListOf<File>()
+
         override fun isInstalled() = installed
+
         override fun allow(workDir: File) {
             allowedDirs += workDir
         }
+
         override fun exportJson(workDir: File): Map<String, String> {
             exportError?.let { throw it }
             return env
@@ -88,7 +90,11 @@ class DirenvEnvironmentLoaderTest {
     fun load_loaded_returnsEnvAndReports() {
         val reported = mutableListOf<DirenvLoadResult>()
 
-        val env = DirenvEnvironmentLoader.load(DirenvSettings(true, false), workDir, FakeCli(env = mapOf("FOO" to "bar"))) { reported += it }
+        val env = DirenvEnvironmentLoader.load(
+            DirenvSettings(true, false),
+            workDir,
+            FakeCli(env = mapOf("FOO" to "bar")),
+        ) { reported += it }
 
         assertEquals(mapOf("FOO" to "bar"), env)
         assertEquals(listOf<DirenvLoadResult>(DirenvLoadResult.Loaded(mapOf("FOO" to "bar"))), reported)

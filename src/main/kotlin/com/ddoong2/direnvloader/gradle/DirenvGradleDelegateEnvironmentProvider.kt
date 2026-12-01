@@ -23,11 +23,14 @@ import java.io.File
 // order="first"로 먼저 선택된 뒤 실제 환경 생성은 다른 provider에 맡기고 그 임시 RC에 direnv 변수를 둔다.
 // 이후 주입은 DirenvGradleTaskManagerExtension이 Gradle 태스크 RC와 같은 경로로 처리한다
 class DirenvGradleDelegateEnvironmentProvider : GradleExecutionEnvironmentProvider {
-
     override fun isApplicable(task: ExecuteRunConfigurationTask): Boolean =
         enabledSettings(task.runProfile) != null && delegateFor(task) != null
 
-    override fun createExecutionEnvironment(project: Project, task: ExecuteRunConfigurationTask, executor: Executor): ExecutionEnvironment? {
+    override fun createExecutionEnvironment(
+        project: Project,
+        task: ExecuteRunConfigurationTask,
+        executor: Executor,
+    ): ExecutionEnvironment? {
         val environment = delegateFor(task)?.createExecutionEnvironment(project, task, executor) ?: return null
         val settings = enabledSettings(task.runProfile) ?: return environment
         val gradleConfiguration = environment.runnerAndConfigurationSettings?.configuration as? ExternalSystemRunConfiguration
@@ -52,7 +55,10 @@ class DirenvGradleDelegateEnvironmentProvider : GradleExecutionEnvironmentProvid
         )
 
     // 원래 Java RC와 같은 규칙: RC working directory(매크로 확장) → project basePath → 모듈 content root
-    private fun workDir(project: Project, runProfile: RunProfile): File {
+    private fun workDir(
+        project: Project,
+        runProfile: RunProfile,
+    ): File {
         val module = (runProfile as? ModuleBasedConfiguration<*, *>)?.configurationModule?.module
         val workingDirectory = (runProfile as? CommonProgramRunConfigurationParameters)
             ?.let { ProgramParametersUtil.getWorkingDir(it, project, module) }
@@ -68,7 +74,10 @@ class DirenvGradleDelegateEnvironmentProvider : GradleExecutionEnvironmentProvid
 
         // GradleProjectTaskRunner와 같은 규칙(첫 번째 적용 가능 provider)으로 고르되 자기 자신은 뺀다
         @JvmStatic
-        internal fun <T> selectDelegate(providers: List<T>, isSelf: (T) -> Boolean, isApplicable: (T) -> Boolean): T? =
-            providers.firstOrNull { !isSelf(it) && isApplicable(it) }
+        internal fun <T> selectDelegate(
+            providers: List<T>,
+            isSelf: (T) -> Boolean,
+            isApplicable: (T) -> Boolean,
+        ): T? = providers.firstOrNull { !isSelf(it) && isApplicable(it) }
     }
 }

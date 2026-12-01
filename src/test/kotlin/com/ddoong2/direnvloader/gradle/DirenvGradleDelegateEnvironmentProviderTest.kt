@@ -12,21 +12,32 @@ import org.junit.jupiter.api.Test
 import javax.swing.Icon
 
 class DirenvGradleDelegateEnvironmentProviderTest {
-
     // 원래 RC를 대신하는 테스트용 RunProfile (RunConfigurationBase처럼 user data를 가진다)
-    private class FakeProfile(settings: DirenvSettings?) : UserDataHolderBase(), RunProfile {
+    private class FakeProfile(
+        settings: DirenvSettings?,
+    ) : UserDataHolderBase(),
+        RunProfile {
         init {
             putCopyableUserData(DirenvSettings.KEY, settings)
         }
-        override fun getState(executor: Executor, environment: ExecutionEnvironment): RunProfileState? = null
+
+        override fun getState(
+            executor: Executor,
+            environment: ExecutionEnvironment,
+        ): RunProfileState? = null
+
         override fun getName() = "fake"
+
         override fun getIcon(): Icon? = null
     }
 
     // 원래 RC에서 Direnv가 켜져 있으면 그 설정을 돌려준다
     @Test
     fun enabledSettings_enabled_returnsSettings() {
-        assertEquals(DirenvSettings(true, true), DirenvGradleDelegateEnvironmentProvider.enabledSettings(FakeProfile(DirenvSettings(true, true))))
+        assertEquals(
+            DirenvSettings(true, true),
+            DirenvGradleDelegateEnvironmentProvider.enabledSettings(FakeProfile(DirenvSettings(true, true))),
+        )
     }
 
     // 원래 RC에서 Direnv가 꺼져 있으면 위임 실행에 개입하지 않는다

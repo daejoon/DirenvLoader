@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class DirenvNotifierTest {
-
     // 원격 target 실행 미지원 알림은 INFORMATION 타입이고 원격 실행을 언급한다
     @Test
     fun notifyRemoteTargetUnsupported() {

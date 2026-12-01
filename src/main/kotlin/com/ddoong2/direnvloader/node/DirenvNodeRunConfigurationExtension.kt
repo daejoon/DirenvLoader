@@ -22,15 +22,20 @@ import java.io.File
 // Node RC(Node.js·npm 등 AbstractNodeTargetRunProfile)에 Direnv 탭을 붙이고 direnv 변수를 넣는다.
 // Node RC는 Java 확장(RunConfigurationExtension)을 거치지 않으므로 JavaScript 플러그인의 확장점을 따로 쓴다
 class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtension() {
-
     // Java RC와 같은 ID·속성으로 저장한다(spec 변경 5 제약)
     override fun getSerializationId(): String = DirenvRunConfigurationExtension.SERIALIZATION_ID
 
-    override fun readExternal(runConfiguration: AbstractNodeTargetRunProfile, element: Element) {
+    override fun readExternal(
+        runConfiguration: AbstractNodeTargetRunProfile,
+        element: Element,
+    ) {
         runConfiguration.putCopyableUserData(DirenvSettings.KEY, DirenvSettingsSerializer.read(element))
     }
 
-    override fun writeExternal(runConfiguration: AbstractNodeTargetRunProfile, element: Element) {
+    override fun writeExternal(
+        runConfiguration: AbstractNodeTargetRunProfile,
+        element: Element,
+    ) {
         DirenvSettingsSerializer.write(runConfiguration.getCopyableUserData(DirenvSettings.KEY), element)
     }
 
@@ -42,7 +47,10 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
 
     // Node.js·npm 실행 상태는 RC env를 envData에 채운 뒤 addNodeOptionsTo를 호출하므로, 그 시점에 direnv 변수를 병합한다
     // (IU 2026.1.5 NodeJsRunProfileState·NpmRunProfileState.startProcess 바이트코드)
-    override fun createLaunchSession(configuration: AbstractNodeTargetRunProfile, environment: ExecutionEnvironment): NodeRunConfigurationLaunchSession? {
+    override fun createLaunchSession(
+        configuration: AbstractNodeTargetRunProfile,
+        environment: ExecutionEnvironment,
+    ): NodeRunConfigurationLaunchSession? {
         val settings = configuration.getCopyableUserData(DirenvSettings.KEY)
         return sessionFor(settings) { targetRun ->
             settings ?: return@sessionFor
@@ -70,7 +78,10 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
     companion object {
         // Direnv가 켜진 RC만 세션을 만든다. null이면 IDE가 건너뛴다
         @JvmStatic
-        internal fun sessionFor(settings: DirenvSettings?, apply: (NodeTargetRun) -> Unit): NodeRunConfigurationLaunchSession? {
+        internal fun sessionFor(
+            settings: DirenvSettings?,
+            apply: (NodeTargetRun) -> Unit,
+        ): NodeRunConfigurationLaunchSession? {
             if (settings?.enabled != true) {
                 return null
             }
@@ -101,7 +112,9 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
         }
 
         @JvmStatic
-        internal fun withDirenv(current: EnvironmentVariablesData, direnvEnv: Map<String, String>): EnvironmentVariablesData =
-            current.with(DirenvRunConfigurationExtension.mergeEnvironment(direnvEnv, current.envs))
+        internal fun withDirenv(
+            current: EnvironmentVariablesData,
+            direnvEnv: Map<String, String>,
+        ): EnvironmentVariablesData = current.with(DirenvRunConfigurationExtension.mergeEnvironment(direnvEnv, current.envs))
     }
 }

@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class DirenvSettingsSerializerTest {
-
     // 1.1.1까지 저장된 속성 이름(direnv-enabled·direnv-trust)을 그대로 읽는다
     @Test
     fun read_existingAttributes_returnsSettings() {

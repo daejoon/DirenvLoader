@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 import java.io.File
 
 class DirenvNodeRunConfigurationExtensionTest {
-
     // Direnv가 꺼진 RC는 세션을 만들지 않아 direnv를 실행하지 않는다
     @Test
     fun sessionFor_disabled_returnsNull() {

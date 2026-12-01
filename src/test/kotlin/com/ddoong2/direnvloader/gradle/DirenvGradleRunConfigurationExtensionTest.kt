@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class DirenvGradleRunConfigurationExtensionTest {
-
     // Direnv가 켜져 있으면 로드한 변수를 user data 값으로 쓴다
     @Test
     fun direnvEnvFor_enabled_returnsLoadedEnv() {
@@ -20,7 +19,10 @@ class DirenvGradleRunConfigurationExtensionTest {
     fun direnvEnvFor_disabled_returnsNullWithoutLoading() {
         var loaded = false
 
-        val result = DirenvGradleRunConfigurationExtension.direnvEnvFor(DirenvSettings(false, false), mapOf("OLD" to "value")) { loaded = true; emptyMap() }
+        val result = DirenvGradleRunConfigurationExtension.direnvEnvFor(DirenvSettings(false, false), mapOf("OLD" to "value")) {
+            loaded = true
+            emptyMap()
+        }
 
         assertNull(result)
         assertEquals(false, loaded)
@@ -37,7 +39,10 @@ class DirenvGradleRunConfigurationExtensionTest {
             mapOf("OLD" to "value"),
             remote = true,
             notifyRemote = { notified++ },
-        ) { loaded = true; mapOf("FOO" to "bar") }
+        ) {
+            loaded = true
+            mapOf("FOO" to "bar")
+        }
 
         assertNull(result)
         assertEquals(false, loaded)

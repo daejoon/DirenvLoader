@@ -55,7 +55,7 @@ intellijPlatform {
             changelog.renderItem(
                 changelog.getOrNull(providers.gradleProperty("pluginVersion").get())
                     ?: changelog.getUnreleased(),
-                Changelog.OutputType.HTML
+                Changelog.OutputType.HTML,
             )
         }
 
@@ -78,7 +78,7 @@ intellijPlatform {
         // 버전에 alpha/beta/rc 포함 시 beta 채널, 아니면 default 채널
         channels = providers.gradleProperty("pluginVersion").map {
             listOf(
-                if (it.contains("beta") || it.contains("rc") || it.contains("alpha")) "beta" else "default"
+                if (it.contains("beta") || it.contains("rc") || it.contains("alpha")) "beta" else "default",
             )
         }
     }

@@ -12,7 +12,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 class DirenvRunConfigurationExtensionTest {
-
     // Gradle 등 External System RC는 Java 플러그인 브리지가 빈 JavaParameters로 호출하므로 direnv를 실행하지 않는다
     @Test
     fun isJavaBridgeCall_externalSystemConfiguration_returnsTrue() {
@@ -27,7 +26,9 @@ class DirenvRunConfigurationExtensionTest {
 
     // RC working directory가 존재하는 디렉토리면 basePath 대신 그 경로 사용 (workspace 하위 프로젝트)
     @Test
-    fun resolveWorkDir_existingWorkingDirectory_returnsWorkingDirectory(@TempDir tempDir: Path) {
+    fun resolveWorkDir_existingWorkingDirectory_returnsWorkingDirectory(
+        @TempDir tempDir: Path,
+    ) {
         val basePath = Files.createDirectories(tempDir.resolve("workspace"))
         val subProject = Files.createDirectories(tempDir.resolve("sub-project"))
 
@@ -38,7 +39,9 @@ class DirenvRunConfigurationExtensionTest {
 
     // working directory가 basePath(workspace 폴더)와 같으면 RC 모듈의 존재하는 첫 content root 사용
     @Test
-    fun resolveWorkDir_workingDirectoryEqualsBasePath_returnsFirstExistingContentRoot(@TempDir tempDir: Path) {
+    fun resolveWorkDir_workingDirectoryEqualsBasePath_returnsFirstExistingContentRoot(
+        @TempDir tempDir: Path,
+    ) {
         val workspace = Files.createDirectories(tempDir.resolve("workspace"))
         val missingRoot = tempDir.resolve("ice-core/build/generated").toString()
         val sourceRoot = Files.createDirectories(tempDir.resolve("ice-core/src/main"))
@@ -54,7 +57,9 @@ class DirenvRunConfigurationExtensionTest {
 
     // working directory가 basePath와 다른 존재 디렉토리면 모듈 content root보다 working directory 우선
     @Test
-    fun resolveWorkDir_workingDirectoryDiffersFromBasePath_ignoresContentRoots(@TempDir tempDir: Path) {
+    fun resolveWorkDir_workingDirectoryDiffersFromBasePath_ignoresContentRoots(
+        @TempDir tempDir: Path,
+    ) {
         val workspace = Files.createDirectories(tempDir.resolve("workspace"))
         val subProject = Files.createDirectories(tempDir.resolve("sub-project"))
         val sourceRoot = Files.createDirectories(tempDir.resolve("sub-project/src/main"))
@@ -70,7 +75,9 @@ class DirenvRunConfigurationExtensionTest {
 
     // working directory가 basePath와 같아도 존재하는 content root가 없으면 basePath 사용
     @Test
-    fun resolveWorkDir_noExistingContentRoot_returnsBasePath(@TempDir tempDir: Path) {
+    fun resolveWorkDir_noExistingContentRoot_returnsBasePath(
+        @TempDir tempDir: Path,
+    ) {
         val missingRoot = tempDir.resolve("sub-project/src/main").toString()
 
         val result = DirenvRunConfigurationExtension.resolveWorkDir(
@@ -84,7 +91,9 @@ class DirenvRunConfigurationExtensionTest {
 
     // working directory가 무효해 basePath로 대체되면 모듈 content root 사용
     @Test
-    fun resolveWorkDir_invalidWorkingDirectory_returnsContentRoot(@TempDir tempDir: Path) {
+    fun resolveWorkDir_invalidWorkingDirectory_returnsContentRoot(
+        @TempDir tempDir: Path,
+    ) {
         val workspace = Files.createDirectories(tempDir.resolve("workspace"))
         val sourceRoot = Files.createDirectories(tempDir.resolve("sub-project/src/main"))
 
@@ -99,7 +108,9 @@ class DirenvRunConfigurationExtensionTest {
 
     // working directory와 basePath의 표기만 다르면(`/.`) 같은 경로로 보고 모듈 content root 사용
     @Test
-    fun resolveWorkDir_equivalentBasePathNotation_returnsContentRoot(@TempDir tempDir: Path) {
+    fun resolveWorkDir_equivalentBasePathNotation_returnsContentRoot(
+        @TempDir tempDir: Path,
+    ) {
         val workspace = Files.createDirectories(tempDir.resolve("workspace"))
         val sourceRoot = Files.createDirectories(tempDir.resolve("sub-project/src/main"))
 
@@ -114,7 +125,9 @@ class DirenvRunConfigurationExtensionTest {
 
     // RC working directory가 상대 경로면 basePath 기준으로 해석
     @Test
-    fun resolveWorkDir_relativeWorkingDirectory_resolvesAgainstBasePath(@TempDir tempDir: Path) {
+    fun resolveWorkDir_relativeWorkingDirectory_resolvesAgainstBasePath(
+        @TempDir tempDir: Path,
+    ) {
         val subModule = Files.createDirectories(tempDir.resolve("direnv-relative-module"))
 
         val result = DirenvRunConfigurationExtension.resolveWorkDir("direnv-relative-module", tempDir.toString())
@@ -124,7 +137,9 @@ class DirenvRunConfigurationExtensionTest {
 
     // RC working directory가 null이면 basePath 사용
     @Test
-    fun resolveWorkDir_nullWorkingDirectory_returnsBasePath(@TempDir tempDir: Path) {
+    fun resolveWorkDir_nullWorkingDirectory_returnsBasePath(
+        @TempDir tempDir: Path,
+    ) {
         val result = DirenvRunConfigurationExtension.resolveWorkDir(null, tempDir.toString())
 
         assertEquals(tempDir.toFile(), result)
@@ -132,7 +147,9 @@ class DirenvRunConfigurationExtensionTest {
 
     // RC working directory가 공백이면 basePath 사용
     @Test
-    fun resolveWorkDir_blankWorkingDirectory_returnsBasePath(@TempDir tempDir: Path) {
+    fun resolveWorkDir_blankWorkingDirectory_returnsBasePath(
+        @TempDir tempDir: Path,
+    ) {
         val result = DirenvRunConfigurationExtension.resolveWorkDir("  ", tempDir.toString())
 
         assertEquals(tempDir.toFile(), result)
@@ -140,7 +157,9 @@ class DirenvRunConfigurationExtensionTest {
 
     // RC working directory가 존재하지 않는 경로면 basePath 사용
     @Test
-    fun resolveWorkDir_missingWorkingDirectory_returnsBasePath(@TempDir tempDir: Path) {
+    fun resolveWorkDir_missingWorkingDirectory_returnsBasePath(
+        @TempDir tempDir: Path,
+    ) {
         val missing = tempDir.resolve("missing").toString()
 
         val result = DirenvRunConfigurationExtension.resolveWorkDir(missing, tempDir.toString())
@@ -150,7 +169,9 @@ class DirenvRunConfigurationExtensionTest {
 
     // RC working directory가 디렉토리가 아닌 파일이면 basePath 사용
     @Test
-    fun resolveWorkDir_fileWorkingDirectory_returnsBasePath(@TempDir tempDir: Path) {
+    fun resolveWorkDir_fileWorkingDirectory_returnsBasePath(
+        @TempDir tempDir: Path,
+    ) {
         val file = Files.createFile(tempDir.resolve("file.txt")).toString()
 
         val result = DirenvRunConfigurationExtension.resolveWorkDir(file, tempDir.toString())

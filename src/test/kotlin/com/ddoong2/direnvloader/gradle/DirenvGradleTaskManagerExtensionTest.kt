@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class DirenvGradleTaskManagerExtensionTest {
-
     private val taskId = ExternalSystemTaskId.create(ProjectSystemId("GRADLE"), ExternalSystemTaskType.EXECUTE_TASK, "project")
 
     // RC user data로 받은 direnv 변수를 실행 설정 env에 넣고, RC env 값은 유지한다

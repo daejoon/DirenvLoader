@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class DirenvMavenRemoteTargetListenerTest {
-
     // Direnv를 켠 RC가 스크립트 방식으로 원격 target에서 실행되면 direnv 변수가 빠지므로 알림 대상이다
     @Test
     fun isRemoteScriptRun_enabledScriptsRemote_true() {

@@ -9,7 +9,6 @@ import javax.swing.JPanel
 
 // Run Configuration 설정 패널 UI (체크박스 2개)
 class DirenvSettingsEditor<T : RunConfigurationBase<*>> : SettingsEditor<T>() {
-
     private val enableDirenvCheckBox = JCheckBox("Enable Direnv")
     private val trustEnvrcCheckBox = JCheckBox("Trust .envrc (auto direnv allow)")
     private val panel = JPanel().apply {
