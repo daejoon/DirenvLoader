@@ -1,0 +1,9 @@
+<idea-plugin>
+    <!-- Node.js·npm Run Configuration direnv 주입 (NodeJS 플러그인이 있을 때만 로드).
+         확장점과 npm RC는 JavaScript 플러그인에 있으므로 그 의존도 선언한다 -->
+    <depends>JavaScript</depends>
+    <extensions defaultExtensionNs="JavaScript">
+        <nodeRunConfigurationExtension
+                implementation="com.ddoong2.direnvloader.node.DirenvNodeRunConfigurationExtension"/>
+    </extensions>
+</idea-plugin>

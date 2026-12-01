@@ -59,6 +59,7 @@
     <depends optional="true" config-file="direnv-spring-boot.xml">com.intellij.spring.boot</depends>
     <depends optional="true" config-file="direnv-gradle.xml">com.intellij.gradle</depends>
     <depends optional="true" config-file="direnv-maven.xml">org.jetbrains.idea.maven</depends>
+    <depends optional="true" config-file="direnv-nodejs.xml">NodeJS</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <notificationGroup

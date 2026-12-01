@@ -73,7 +73,8 @@ class DirenvRunConfigurationExtension : RunConfigurationExtension() {
             })
         }
 
-        private const val SERIALIZATION_ID = "com.ddoong2.direnvloader"
+        // Node 확장도 같은 ID로 저장해 RC 종류와 관계없이 같은 XML 형식을 쓴다
+        internal const val SERIALIZATION_ID = "com.ddoong2.direnvloader"
 
         // Java 플러그인의 ExternalSystemRunConfigurationJavaExtension은 Gradle RC 실행 때 빈 JavaParameters로
         // updateJavaParameters를 호출하고 VM 옵션만 복사한다. env는 버려지므로 이 호출에서는 direnv를 실행하지 않는다

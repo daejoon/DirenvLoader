@@ -28,6 +28,8 @@ dependencies {
         bundledPlugin("com.intellij.spring.boot")
         bundledPlugin("com.intellij.gradle")
         bundledPlugin("org.jetbrains.idea.maven")
+        bundledPlugin("JavaScript")
+        bundledPlugin("NodeJS")
 
         // Plugin Verifier 1.403의 ClosedFileSystemException 회귀를 회피하기 위해 1.402로 고정
         pluginVerifier("1.402")

@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 17 / 38 완료
+> 진행: 18 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -117,9 +117,10 @@
 - [ ] **D-1** 플러그인은 `NodeJS` optional depends와 `direnv-nodejs.xml`(안에서 `JavaScript` 의존 선언)로 Node 확장을 등록한다.
   - 파일: `build.gradle.kts`(`bundledPlugin("JavaScript")`, `bundledPlugin("NodeJS")`), `plugin.xml`, `src/main/resources/META-INF/direnv-nodejs.xml`(신규)
   - 검증: `./gradlew verifyPlugin`
-- [ ] **D-2** `DirenvNodeRunConfigurationExtension`은 모든 Node RC에 `DirenvSettingsEditor` 탭을 제공하고 `DirenvSettingsSerializer`로 저장한다.
+- [x] **D-2** `DirenvNodeRunConfigurationExtension`은 모든 Node RC에 `DirenvSettingsEditor` 탭을 제공하고 `DirenvSettingsSerializer`로 저장한다.
   - 파일: `DirenvNodeRunConfigurationExtension.kt`(신규)
   - 검증: `AC-6`
+  - 결과: 구현 · 탭 표시는 IDE 편집 화면 동작이라 단위 테스트로 확인할 수 없다. 저장 형식은 `DirenvSettingsSerializer`와 Java RC와 같은 `SERIALIZATION_ID`를 써서 `DirenvSettingsSerializerTest`가 확인한다. 탭 표시는 S-4에서 확인한다.
 - [ ] **D-3** `createLaunchSession`의 세션은 `addNodeOptionsTo`에서 direnv 변수 위에 기존 `envData.envs`를 덮은 맵으로 `envData`를 바꾸고 `isPassParentEnvs`를 유지한다.
   - 파일: `DirenvNodeRunConfigurationExtension.kt`
   - 검증: `AC-7`, `AC-8`, `AC-10`
