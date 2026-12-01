@@ -23,6 +23,20 @@ class DirenvGradleTaskManagerExtensionTest {
         assertEquals(mapOf("FOO" to "from_rc", "BAR" to "from_direnv"), settings.env)
     }
 
+    // 원격 target(WSL·Docker·SSH)이면 로컬 direnv 변수를 넣지 않고 미지원 알림을 띄운다
+    @Test
+    fun apply_remoteTarget_keepsEnvAndNotifies() {
+        val settings = GradleExecutionSettings()
+        settings.withEnvironmentVariables(mapOf("FOO" to "from_rc"))
+        settings.putUserData(DirenvGradleKeys.DIRENV_ENV, mapOf("BAR" to "from_direnv"))
+        var notified = 0
+
+        DirenvGradleTaskManagerExtension().apply(settings, remote = true) { notified++ }
+
+        assertEquals(mapOf("FOO" to "from_rc"), settings.env)
+        assertEquals(1, notified)
+    }
+
     // user data가 없으면(Direnv 꺼짐) env를 바꾸지 않는다
     @Test
     fun configureTasks_noUserData_keepsEnv() {

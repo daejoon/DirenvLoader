@@ -7,6 +7,16 @@ import org.junit.jupiter.api.Test
 
 class DirenvNotifierTest {
 
+    // 원격 target 실행 미지원 알림은 INFORMATION 타입이고 원격 실행을 언급한다
+    @Test
+    fun notifyRemoteTargetUnsupported() {
+        val notification = DirenvNotifier.createRemoteTargetNotification()
+
+        assertEquals("Direnv Loader", notification.groupId)
+        assertEquals(NotificationType.INFORMATION, notification.type)
+        assertTrue(notification.content.contains("remote"))
+    }
+
     // direnv 미설치 알림이 WARNING 타입인지 확인
     @Test
     fun notifyNotInstalled() {

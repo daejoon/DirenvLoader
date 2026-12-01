@@ -1,6 +1,9 @@
 package com.ddoong2.direnvloader.gradle
 
+import com.ddoong2.direnvloader.DirenvNotifier
+import com.intellij.openapi.externalSystem.model.settings.ExternalSystemExecutionSettings
 import com.intellij.openapi.externalSystem.model.task.ExternalSystemTaskId
+import com.intellij.openapi.externalSystem.service.execution.ExternalSystemExecutionAware
 import org.gradle.util.GradleVersion
 import org.jetbrains.plugins.gradle.service.task.GradleTaskManagerExtension
 import org.jetbrains.plugins.gradle.settings.GradleExecutionSettings
@@ -14,7 +17,17 @@ class DirenvGradleTaskManagerExtension : GradleTaskManagerExtension {
         settings: GradleExecutionSettings,
         gradleVersion: GradleVersion?,
     ) {
+        // 원격 target이면 로컬 경로 기준의 direnv 변수를 넣지 않는다
+        val remote = with(ExternalSystemExecutionAware) { settings.hasTargetEnvironmentConfiguration() }
+        apply(settings, remote) { id.findProject()?.let(DirenvNotifier::notifyRemoteTargetUnsupported) }
+    }
+
+    internal fun apply(settings: ExternalSystemExecutionSettings, remote: Boolean, notifyRemote: () -> Unit) {
         val direnvEnv = settings.getUserData(DirenvGradleKeys.DIRENV_ENV) ?: return
+        if (remote) {
+            notifyRemote()
+            return
+        }
         // 이 시점의 settings.env는 RC env만 담고 있다(ExternalSystemExecuteTaskTask.doExecute의 withEnvironmentVariables)
         mergeAbsent(direnvEnv, settings.env).forEach(settings::addEnvironmentVariable)
     }

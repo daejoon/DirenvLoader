@@ -46,9 +46,23 @@ object DirenvNotifier {
         NotificationType.INFORMATION,
     )
 
+    // 원격 target 실행 미지원 정보 Notification 생성
+    @JvmStatic
+    internal fun createRemoteTargetNotification(): Notification = Notification(
+        GROUP_ID,
+        TITLE,
+        "direnv variables are not applied to remote targets (WSL, Docker, SSH). The run continues without them.",
+        NotificationType.INFORMATION,
+    )
+
     @JvmStatic
     fun notifyLoaded(project: Project, count: Int) {
         createLoadedNotification(count).notify(project)
+    }
+
+    @JvmStatic
+    fun notifyRemoteTargetUnsupported(project: Project) {
+        createRemoteTargetNotification().notify(project)
     }
 
     @JvmStatic

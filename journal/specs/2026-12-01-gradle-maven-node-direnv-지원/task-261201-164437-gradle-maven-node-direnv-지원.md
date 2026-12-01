@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 11 / 38 완료
+> 진행: 12 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -85,7 +85,7 @@
 - [x] **B-5** `DirenvGradleDelegateEnvironmentProvider`는 Direnv를 켠 Java RC의 위임 실행에서 다른 provider가 만든 임시 Gradle RC에 `DIRENV_ENV_KEY`를 둔다.
   - 파일: `DirenvGradleDelegateEnvironmentProvider.kt`(신규), `direnv-gradle.xml`(`order="first"`)
   - 검증: `AC-3`, spec 변경 3 성공 조건 3(Direnv를 끈 RC는 `isApplicable`이 `false`)
-- [ ] **B-6** `DirenvGradleTaskManagerExtension.configureTasks`는 원격 target이면 env를 넣지 않고 정보 알림을 한 번 띄운다.
+- [x] **B-6** `DirenvGradleTaskManagerExtension.configureTasks`는 원격 target이면 env를 넣지 않고 정보 알림을 한 번 띄운다.
   - 파일: `DirenvGradleTaskManagerExtension.kt`, `DirenvNotifier.kt`(원격 미지원 알림 함수 추가)
   - 검증: spec 변경 2의 원격 target 규칙
 
