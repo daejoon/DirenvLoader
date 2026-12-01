@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 15 / 38 완료
+> 진행: 17 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -69,9 +69,10 @@
 
 > **경로 접두사:** `src/main/kotlin/com/ddoong2/direnvloader/gradle` · **목적:** 이 Lane은 Gradle 태스크 RC와 위임 실행에 direnv 변수를 넣는다(spec 변경 2·3).
 
-- [ ] **B-1** 플러그인은 `com.intellij.gradle` optional depends와 `direnv-gradle.xml`로 Gradle 확장을 등록한다.
+- [x] **B-1** 플러그인은 `com.intellij.gradle` optional depends와 `direnv-gradle.xml`로 Gradle 확장을 등록한다.
   - 파일: `build.gradle.kts`(`bundledPlugin("com.intellij.gradle")`), `src/main/resources/META-INF/plugin.xml`, `src/main/resources/META-INF/direnv-gradle.xml`(신규)
   - 검증: `./gradlew verifyPlugin`
+  - 결과: 충족 · `./gradlew verifyPlugin`(커밋 `d7a0ca5` 빌드) 종료 0, IU-261.27258.169·IU-262.12573.58·IU-263.8311.100 모두 Compatible이다. Gradle 원격 판정의 `ExternalSystemExecutionAware` 사용이 Experimental API 4건으로, IU 263의 `GradleTaskManagerExtension.configureTasks(…, GradleExecutionSettings, GradleVersion)` override가 deprecated 1건으로 보고됐다.
 - [x] **B-2** `mergeAbsent(direnvEnv, rcEnv)`는 RC env에 없는 키만 골라 돌려준다.
   - 파일: `DirenvGradleTaskManagerExtension.kt`(신규, companion의 `internal` 함수)
   - 검증: 단위 테스트, `AC-8`
@@ -93,9 +94,10 @@
 
 > **경로 접두사:** `src/main/kotlin/com/ddoong2/direnvloader/maven` · **목적:** 이 Lane은 Maven 스크립트 방식에 direnv 변수를 넣고 레거시 방식의 회귀를 확인한다(spec 변경 4).
 
-- [ ] **C-1** 플러그인은 `org.jetbrains.idea.maven` optional depends와 `direnv-maven.xml`로 Maven 확장을 등록한다.
+- [x] **C-1** 플러그인은 `org.jetbrains.idea.maven` optional depends와 `direnv-maven.xml`로 Maven 확장을 등록한다.
   - 파일: `build.gradle.kts`(`bundledPlugin("org.jetbrains.idea.maven")`), `plugin.xml`, `src/main/resources/META-INF/direnv-maven.xml`(신규)
   - 검증: `./gradlew verifyPlugin`
+  - 결과: 충족 · `./gradlew verifyPlugin`(커밋 `d7a0ca5` 빌드) 종료 0, IU-261.27258.169·IU-262.12573.58·IU-263.8311.100 모두 Compatible이다. Gradle 원격 판정의 `ExternalSystemExecutionAware` 사용이 Experimental API 4건으로, IU 263의 `GradleTaskManagerExtension.configureTasks(…, GradleExecutionSettings, GradleVersion)` override가 deprecated 1건으로 보고됐다.
 - [x] **C-2** `overrideExceptRc(env, direnvEnv, rcEnv)`는 RC env에 없는 direnv 키를 env 맵에 덮어쓴다.
   - 파일: `DirenvMavenExecutionConfiguratorProvider.kt`(신규, companion의 `internal` 함수)
   - 검증: 단위 테스트(셸 env 덮어쓰기, RC env 유지), `AC-8`, spec 변경 4 성공 조건 4
@@ -138,12 +140,15 @@
 - [ ] **E-2** Maven·Node 작업 디렉토리 결정은 working directory가 null·빈 문자열·없는 디렉토리이면 Java RC와 같은 대체 규칙을 쓴다.
   - 파일: `maven/DirenvMavenExecutionConfiguratorProvider.kt`, `node/DirenvNodeRunConfigurationExtension.kt`
   - 검증: 단위 테스트(clarify 에지 2)
+  - 결과: Maven 부분 충족 · Maven은 `workingDirPath`를 그대로 `resolveWorkDir`에 넘기고, null·공백·없는 경로·파일 경로 입력은 `DirenvRunConfigurationExtensionTest`의 `resolveWorkDir_*` 테스트가 확인한다. Node 부분은 Lane D 이후 확인한다.
 - [ ] **E-3** Gradle·Node 경로는 direnv 미설치이면 경고 알림 후 실행을 중단하고, Maven 스크립트 방식은 경고 알림 후 direnv 변수 없이 계속한다.
   - 파일: `gradle/*`, `node/*`, `maven/*`
   - 검증: clarify 에지 3, spec 변경 4 성공 조건 3
+  - 결과: Gradle·Maven 부분 충족 · Gradle은 `load_notInstalled_reportsAndThrows`, Maven은 `loadOrEmpty_notInstalled_reportsAndReturnsEmpty`가 확인한다(`DirenvEnvironmentLoaderTest`). Node 부분은 Lane D 이후 확인한다.
 - [ ] **E-4** Gradle·Node 경로는 `.envrc`가 blocked이고 Trust가 꺼져 있으면 blocked 알림 후 실행을 중단하고, Maven 스크립트 방식은 blocked 알림 후 계속한다.
   - 파일: `gradle/*`, `node/*`, `maven/*`
   - 검증: clarify 에지 4, spec 변경 4 성공 조건 3
+  - 결과: Gradle·Maven 부분 충족 · Gradle은 `load_blocked_reportsAndThrows`, Maven은 `loadOrEmpty_blocked_reportsAndReturnsEmpty`가 확인한다(`DirenvEnvironmentLoaderTest`). Node 부분은 Lane D 이후 확인한다.
 - [ ] **E-5** 새 경로는 `direnv export json` 출력이 null이거나 공백뿐이면 변수 0개로 실행을 계속한다.
   - 파일: `DirenvEnvironmentLoader.kt`
   - 검증: 단위 테스트(clarify 에지 5, 기존 `parseExportJson` 동작 재사용)
