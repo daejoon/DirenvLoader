@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 21 / 38 완료
+> 진행: 29 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -114,9 +114,10 @@
 
 > **경로 접두사:** `src/main/kotlin/com/ddoong2/direnvloader/node` · **목적:** 이 Lane은 Node RC에 Direnv 탭과 direnv 변수 주입을 추가한다(spec 변경 5).
 
-- [ ] **D-1** 플러그인은 `NodeJS` optional depends와 `direnv-nodejs.xml`(안에서 `JavaScript` 의존 선언)로 Node 확장을 등록한다.
+- [x] **D-1** 플러그인은 `NodeJS` optional depends와 `direnv-nodejs.xml`(안에서 `JavaScript` 의존 선언)로 Node 확장을 등록한다.
   - 파일: `build.gradle.kts`(`bundledPlugin("JavaScript")`, `bundledPlugin("NodeJS")`), `plugin.xml`, `src/main/resources/META-INF/direnv-nodejs.xml`(신규)
   - 검증: `./gradlew verifyPlugin`
+  - 결과: 충족 · `./gradlew verifyPlugin`(커밋 `9da669f` 빌드) 종료 0, IU-261.27258.169·IU-262.12573.58·IU-263.8311.100 모두 Compatible이다. Node 연동으로 새로 생긴 경고는 없다.
 - [x] **D-2** `DirenvNodeRunConfigurationExtension`은 모든 Node RC에 `DirenvSettingsEditor` 탭을 제공하고 `DirenvSettingsSerializer`로 저장한다.
   - 파일: `DirenvNodeRunConfigurationExtension.kt`(신규)
   - 검증: `AC-6`
@@ -135,27 +136,30 @@
 
 > **경로 접두사:** `src/main/kotlin/com/ddoong2/direnvloader` · **목적:** 이 Lane은 clarify 에지 케이스 7건을 새 RC 계열에서 확인하고 빠진 처리를 보완한다.
 
-- [ ] **E-1** Gradle 작업 디렉토리 결정은 'Gradle project' 경로가 null·빈 문자열·없는 디렉토리이면 Java RC와 같은 대체 규칙을 쓴다.
+- [x] **E-1** Gradle 작업 디렉토리 결정은 'Gradle project' 경로가 null·빈 문자열·없는 디렉토리이면 Java RC와 같은 대체 규칙을 쓴다.
   - 파일: `gradle/DirenvGradleRunConfigurationExtension.kt`
   - 검증: `resolveWorkDir` 입력 조합 단위 테스트(clarify 에지 1)
-- [ ] **E-2** Maven·Node 작업 디렉토리 결정은 working directory가 null·빈 문자열·없는 디렉토리이면 Java RC와 같은 대체 규칙을 쓴다.
+  - 결과: 충족 · Gradle은 `externalProjectPath`를 그대로 `resolveWorkDir`에 넘기고, null·공백·없는 경로·파일 경로 입력은 `DirenvRunConfigurationExtensionTest`의 `resolveWorkDir_*` 테스트가 확인한다.
+- [x] **E-2** Maven·Node 작업 디렉토리 결정은 working directory가 null·빈 문자열·없는 디렉토리이면 Java RC와 같은 대체 규칙을 쓴다.
   - 파일: `maven/DirenvMavenExecutionConfiguratorProvider.kt`, `node/DirenvNodeRunConfigurationExtension.kt`
   - 검증: 단위 테스트(clarify 에지 2)
-  - 결과: Maven 부분 충족 · Maven은 `workingDirPath`를 그대로 `resolveWorkDir`에 넘기고, null·공백·없는 경로·파일 경로 입력은 `DirenvRunConfigurationExtensionTest`의 `resolveWorkDir_*` 테스트가 확인한다. Node 부분은 Lane D 이후 확인한다.
-- [ ] **E-3** Gradle·Node 경로는 direnv 미설치이면 경고 알림 후 실행을 중단하고, Maven 스크립트 방식은 경고 알림 후 direnv 변수 없이 계속한다.
+  - 결과: Maven 부분 충족 · Maven은 `workingDirPath`를 그대로 `resolveWorkDir`에 넘기고, null·공백·없는 경로·파일 경로 입력은 `DirenvRunConfigurationExtensionTest`의 `resolveWorkDir_*` 테스트가 확인한다. Node는 `nodeWorkDir`가 RC 종류별 후보를 같은 `resolveWorkDir`에 넘기고, npm의 빈 `package.json` 경로는 `packageJsonDir_nullOrBlank_returnsNull`이 확인한다.
+- [x] **E-3** Gradle·Node 경로는 direnv 미설치이면 경고 알림 후 실행을 중단하고, Maven 스크립트 방식은 경고 알림 후 direnv 변수 없이 계속한다.
   - 파일: `gradle/*`, `node/*`, `maven/*`
   - 검증: clarify 에지 3, spec 변경 4 성공 조건 3
-  - 결과: Gradle·Maven 부분 충족 · Gradle은 `load_notInstalled_reportsAndThrows`, Maven은 `loadOrEmpty_notInstalled_reportsAndReturnsEmpty`가 확인한다(`DirenvEnvironmentLoaderTest`). Node 부분은 Lane D 이후 확인한다.
-- [ ] **E-4** Gradle·Node 경로는 `.envrc`가 blocked이고 Trust가 꺼져 있으면 blocked 알림 후 실행을 중단하고, Maven 스크립트 방식은 blocked 알림 후 계속한다.
+  - 결과: Gradle·Maven 부분 충족 · Gradle은 `load_notInstalled_reportsAndThrows`, Maven은 `loadOrEmpty_notInstalled_reportsAndReturnsEmpty`가 확인한다(`DirenvEnvironmentLoaderTest`). Node는 Gradle과 같은 `DirenvEnvironmentLoader.load`를 호출한다.
+- [x] **E-4** Gradle·Node 경로는 `.envrc`가 blocked이고 Trust가 꺼져 있으면 blocked 알림 후 실행을 중단하고, Maven 스크립트 방식은 blocked 알림 후 계속한다.
   - 파일: `gradle/*`, `node/*`, `maven/*`
   - 검증: clarify 에지 4, spec 변경 4 성공 조건 3
-  - 결과: Gradle·Maven 부분 충족 · Gradle은 `load_blocked_reportsAndThrows`, Maven은 `loadOrEmpty_blocked_reportsAndReturnsEmpty`가 확인한다(`DirenvEnvironmentLoaderTest`). Node 부분은 Lane D 이후 확인한다.
-- [ ] **E-5** 새 경로는 `direnv export json` 출력이 null이거나 공백뿐이면 변수 0개로 실행을 계속한다.
+  - 결과: Gradle·Maven 부분 충족 · Gradle은 `load_blocked_reportsAndThrows`, Maven은 `loadOrEmpty_blocked_reportsAndReturnsEmpty`가 확인한다(`DirenvEnvironmentLoaderTest`). Node는 Gradle과 같은 `DirenvEnvironmentLoader.load`를 호출한다.
+- [x] **E-5** 새 경로는 `direnv export json` 출력이 null이거나 공백뿐이면 변수 0개로 실행을 계속한다.
   - 파일: `DirenvEnvironmentLoader.kt`
   - 검증: 단위 테스트(clarify 에지 5, 기존 `parseExportJson` 동작 재사용)
-- [ ] **E-6** 플러그인은 NodeJS·Gradle·Maven 플러그인이 없는 IDE에서 해당 연동만 비활성화한 채 로드된다.
+  - 결과: 충족 · 새 경로는 모두 `DirenvEnvironmentLoader` → `DirenvCommandExecutor.exportJson` → `parseExportJson`을 거치고, null·빈 출력은 `parseExportJson_nullOrEmpty_returnsEmptyMap`이 확인한다.
+- [x] **E-6** 플러그인은 NodeJS·Gradle·Maven 플러그인이 없는 IDE에서 해당 연동만 비활성화한 채 로드된다.
   - 파일: `plugin.xml`, `META-INF/direnv-*.xml`
   - 검증: `./gradlew verifyPlugin` 결과와 optional depends 구조(clarify 에지 7)
+  - 결과: 충족 · Gradle·Maven·Node 연동은 각각 optional depends와 `direnv-gradle.xml`·`direnv-maven.xml`·`direnv-nodejs.xml`로만 등록되고, 공통 패키지(`com.ddoong2.direnvloader`)는 세 플러그인의 클래스를 import하지 않는다(`grep` 확인). `verifyPlugin`은 종료 0이다. 플러그인이 빠진 IDE 실행은 S-4 범위 밖이다.
 
 ## Lane F: 문서·버전
 
@@ -177,7 +181,8 @@
 
 > **선행 조건:** Lane B·C·D·E 완료
 
-- [ ] **S-3** 검증: 작업자는 `./gradlew verifyPlugin`으로 새 확장점 관련 호환성 오류가 0건인지 확인한다(clarify 가정 1, 최소 지원 261).
+- [x] **S-3** 검증: 작업자는 `./gradlew verifyPlugin`으로 새 확장점 관련 호환성 오류가 0건인지 확인한다(clarify 가정 1, 최소 지원 261).
+  - 결과: 충족 · `./gradlew verifyPlugin`(커밋 `9da669f` 빌드) 종료 0, IU-261.27258.169·IU-262.12573.58·IU-263.8311.100 모두 Compatible이다. 호환성 오류는 0건이고, Experimental API 4건(`ExternalSystemExecutionAware`)과 IU 263 deprecated 1건(`GradleTaskManagerExtension.configureTasks` override)이 보고됐다.
 - [ ] **S-4** 검증: 사용자는 `./gradlew runIde`에서 Gradle 태스크 RC(빌드 스크립트·test·bootRun), Gradle 위임 실행, Maven 두 실행 방식, Node.js·npm RC의 env 반영과 RC env 우선을 확인한다(clarify 가정 3, `AC-1`~`AC-11`).
 
 ## 최종 검증
