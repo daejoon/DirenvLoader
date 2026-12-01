@@ -15,6 +15,11 @@
 - Plugin Verifier 실행: `./gradlew runPluginVerifier`
 - 배포 아카이브 생성: `./gradlew buildPlugin`
 
+### 문서 위치
+- `docs/` — 계속 최신으로 유지하는 프로젝트 지식(`docs/guides/` 개발 가이드 — `document-conventions.md` 문서 작성 규약)
+- `journal/specs/{KEY}-{slug}/`(키가 없으면 `{yyyy-MM-dd}-{slug}/`) — 티켓·작업별 기록(design·plan·clarify·spec·task). 작성 당시 기록이므로 해당 작업일 때만 읽고, 현재 동작의 근거로 쓰지 않는다
+- `journal/analysis/`·`journal/sql/` — 일회성 분석 보고서·조회 SQL
+
 ## Golden Rules
 
 ### Immutable
