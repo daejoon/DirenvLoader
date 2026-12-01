@@ -141,6 +141,17 @@ class DirenvEnvironmentLoaderTest {
         assertEquals(listOf<DirenvLoadResult>(DirenvLoadResult.Blocked(".envrc is blocked")), reported)
     }
 
+    // loadOrEmpty: direnv 미설치여도 예외 없이 알림만 하고 빈 맵을 돌려준다 (Maven 스크립트 방식은 실행을 계속한다)
+    @Test
+    fun loadOrEmpty_notInstalled_reportsAndReturnsEmpty() {
+        val reported = mutableListOf<DirenvLoadResult>()
+
+        val env = DirenvEnvironmentLoader.loadOrEmpty(DirenvSettings(true, false), workDir, FakeCli(installed = false)) { reported += it }
+
+        assertEquals(emptyMap<String, String>(), env)
+        assertEquals(listOf<DirenvLoadResult>(DirenvLoadResult.NotInstalled), reported)
+    }
+
     // loadOrEmpty: 성공하면 변수 맵을 돌려준다
     @Test
     fun loadOrEmpty_loaded_returnsEnv() {
