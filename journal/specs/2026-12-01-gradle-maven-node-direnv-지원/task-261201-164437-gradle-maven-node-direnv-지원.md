@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 32 / 38 완료
+> 진행: 33 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -171,7 +171,7 @@
   - 파일: `src/main/resources/META-INF/plugin.xml`
 - [x] **F-3** `CHANGELOG.md`는 `## 1.2.0`에 영어 Added·Fixed 항목을 적는다.
   - 파일: `CHANGELOG.md`
-- [ ] **F-4** `gradle.properties`의 `pluginVersion`은 1.2.0이다.
+- [x] **F-4** `gradle.properties`의 `pluginVersion`은 1.2.0이다.
   - 파일: `gradle.properties`
 - [x] **F-5** `gradle.properties`의 `sinceBuildVersion`은 261이고 `platformVersion`은 2026.1.5.2다(구현 단계 결정, Lane B 착수 전에 반영).
   - 파일: `gradle.properties`
