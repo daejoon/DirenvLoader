@@ -106,6 +106,7 @@
 - [ ] **C-4** configurator는 원격 target이면 env를 넣지 않고 정보 알림을 한 번 띄운다.
   - 파일: `DirenvMavenExecutionConfiguratorProvider.kt`
   - 검증: spec 변경 4의 원격 target 규칙
+  - 결과: 부분 충족 · 원격 target이면 `MavenRunConfiguration.getState`가 `MavenTargetShCommandLineState`를 쓰고 이 상태는 configurator 확장점을 호출하지 않는다(IU 2026.1.5 바이트코드). 그래서 direnv 변수는 들어가지 않지만, 정보 알림을 띄울 확장 지점이 없어 알림은 구현하지 못했다.
 
 ## Lane D: Node
 
