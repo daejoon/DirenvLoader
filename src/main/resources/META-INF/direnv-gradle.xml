@@ -6,5 +6,8 @@
     </extensions>
     <extensions defaultExtensionNs="org.jetbrains.plugins.gradle">
         <taskManager implementation="com.ddoong2.direnvloader.gradle.DirenvGradleTaskManagerExtension"/>
+        <!-- 위임 실행 provider 중 먼저 선택되도록 first. 실제 환경 생성은 다음 provider에 맡긴다 -->
+        <executionEnvironmentProvider order="first"
+                implementation="com.ddoong2.direnvloader.gradle.DirenvGradleDelegateEnvironmentProvider"/>
     </extensions>
 </idea-plugin>
