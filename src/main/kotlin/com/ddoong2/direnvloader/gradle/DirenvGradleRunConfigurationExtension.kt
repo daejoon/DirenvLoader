@@ -27,7 +27,7 @@ class DirenvGradleRunConfigurationExtension : ExternalSystemRunConfigurationExte
         val project = configuration.project
         // ExternalSystemRunConfiguration은 raw 타입으로 상속돼 user data 제네릭이 지워지므로 UserDataHolderBase로 받는다
         val holder: UserDataHolderBase = configuration
-        val env = direnvEnvFor(holder.getCopyableUserData(DirenvSettings.KEY)) { settings ->
+        val env = direnvEnvFor(holder.getCopyableUserData(DirenvSettings.KEY), holder.getUserData(DirenvGradleKeys.DIRENV_ENV)) { settings ->
             // 'Gradle project' 경로가 비었거나 없는 디렉토리면 Java RC와 같은 대체 규칙(project basePath)을 쓴다
             val workDir = DirenvRunConfigurationExtension.resolveWorkDir(configuration.settings.externalProjectPath, project.basePath)
             DirenvEnvironmentLoader.load(project, settings, workDir)
@@ -36,9 +36,17 @@ class DirenvGradleRunConfigurationExtension : ExternalSystemRunConfigurationExte
     }
 
     companion object {
-        // Direnv가 켜져 있을 때만 direnv를 실행한다. 꺼져 있으면 null을 돌려줘 이전 실행에서 남은 값을 지운다
+        // Direnv가 켜져 있을 때만 direnv를 실행한다. 꺼져 있으면 null을 돌려줘 이전 실행에서 남은 값을 지운다.
+        // 설정이 없는 RC(위임 실행용 임시 Gradle RC)는 DirenvGradleDelegateEnvironmentProvider가 둔 값을 유지한다
         @JvmStatic
-        internal fun direnvEnvFor(settings: DirenvSettings?, load: (DirenvSettings) -> Map<String, String>): Map<String, String>? =
-            settings?.takeIf { it.enabled }?.let(load)
+        internal fun direnvEnvFor(
+            settings: DirenvSettings?,
+            current: Map<String, String>?,
+            load: (DirenvSettings) -> Map<String, String>,
+        ): Map<String, String>? = when {
+            settings == null -> current
+            settings.enabled -> load(settings)
+            else -> null
+        }
     }
 }

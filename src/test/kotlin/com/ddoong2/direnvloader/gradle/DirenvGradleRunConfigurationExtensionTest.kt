@@ -10,7 +10,7 @@ class DirenvGradleRunConfigurationExtensionTest {
     // Direnv가 켜져 있으면 로드한 변수를 user data 값으로 쓴다
     @Test
     fun direnvEnvFor_enabled_returnsLoadedEnv() {
-        val result = DirenvGradleRunConfigurationExtension.direnvEnvFor(DirenvSettings(true, false)) { mapOf("FOO" to "bar") }
+        val result = DirenvGradleRunConfigurationExtension.direnvEnvFor(DirenvSettings(true, false), null) { mapOf("FOO" to "bar") }
 
         assertEquals(mapOf("FOO" to "bar"), result)
     }
@@ -20,15 +20,19 @@ class DirenvGradleRunConfigurationExtensionTest {
     fun direnvEnvFor_disabled_returnsNullWithoutLoading() {
         var loaded = false
 
-        val result = DirenvGradleRunConfigurationExtension.direnvEnvFor(DirenvSettings(false, false)) { loaded = true; emptyMap() }
+        val result = DirenvGradleRunConfigurationExtension.direnvEnvFor(DirenvSettings(false, false), mapOf("OLD" to "value")) { loaded = true; emptyMap() }
 
         assertNull(result)
         assertEquals(false, loaded)
     }
 
-    // 설정이 없으면(한 번도 저장 안 된 RC) direnv를 실행하지 않는다
+    // 설정이 없는 RC(위임 실행의 임시 Gradle RC 등)는 direnv를 실행하지 않고 이미 둔 값을 유지한다
     @Test
-    fun direnvEnvFor_noSettings_returnsNull() {
-        assertNull(DirenvGradleRunConfigurationExtension.direnvEnvFor(null) { mapOf("FOO" to "bar") })
+    fun direnvEnvFor_noSettings_keepsCurrentValue() {
+        val current = mapOf("FROM" to "delegate")
+
+        val result = DirenvGradleRunConfigurationExtension.direnvEnvFor(null, current) { mapOf("FOO" to "bar") }
+
+        assertEquals(current, result)
     }
 }
