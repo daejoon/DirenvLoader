@@ -1,0 +1,39 @@
+package com.ddoong2.direnvloader.node
+
+import com.ddoong2.direnvloader.DirenvSettings
+import com.intellij.execution.configuration.EnvironmentVariablesData
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+
+class DirenvNodeRunConfigurationExtensionTest {
+
+    // Direnv가 꺼진 RC는 세션을 만들지 않아 direnv를 실행하지 않는다
+    @Test
+    fun sessionFor_disabled_returnsNull() {
+        assertNull(DirenvNodeRunConfigurationExtension.sessionFor(DirenvSettings(false, false)) {})
+        assertNull(DirenvNodeRunConfigurationExtension.sessionFor(null) {})
+    }
+
+    // direnv 변수를 넣되 RC env에 같은 키가 있으면 RC 값을 유지한다
+    @Test
+    fun withDirenv_rcKeyKeepsRcValueAndAddsDirenv() {
+        val current = EnvironmentVariablesData.create(mapOf("FOO" to "from_rc"), true)
+
+        val result = DirenvNodeRunConfigurationExtension.withDirenv(current, mapOf("FOO" to "from_direnv", "BAR" to "from_direnv"))
+
+        assertEquals(mapOf("FOO" to "from_rc", "BAR" to "from_direnv"), result.envs)
+    }
+
+    // 부모 env 전달 여부(Include system environment variables)는 RC 설정을 그대로 따른다
+    @Test
+    fun withDirenv_keepsPassParentEnvs() {
+        val current = EnvironmentVariablesData.create(emptyMap(), false)
+
+        val result = DirenvNodeRunConfigurationExtension.withDirenv(current, mapOf("BAR" to "from_direnv"))
+
+        assertFalse(result.isPassParentEnvs)
+        assertEquals(mapOf("BAR" to "from_direnv"), result.envs)
+    }
+}

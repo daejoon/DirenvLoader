@@ -1,13 +1,19 @@
 package com.ddoong2.direnvloader.node
 
+import com.ddoong2.direnvloader.DirenvEnvironmentLoader
 import com.ddoong2.direnvloader.DirenvRunConfigurationExtension
 import com.ddoong2.direnvloader.DirenvSettings
 import com.ddoong2.direnvloader.DirenvSettingsEditor
 import com.ddoong2.direnvloader.DirenvSettingsSerializer
+import com.intellij.execution.configuration.EnvironmentVariablesData
+import com.intellij.execution.runners.ExecutionEnvironment
 import com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile
+import com.intellij.javascript.nodejs.execution.NodeTargetRun
 import com.intellij.javascript.nodejs.execution.runConfiguration.AbstractNodeRunConfigurationExtension
+import com.intellij.javascript.nodejs.execution.runConfiguration.NodeRunConfigurationLaunchSession
 import com.intellij.openapi.options.SettingsEditor
 import org.jdom.Element
+import java.io.File
 
 // Node RC(Node.js·npm 등 AbstractNodeTargetRunProfile)에 Direnv 탭을 붙이고 direnv 변수를 넣는다.
 // Node RC는 Java 확장(RunConfigurationExtension)을 거치지 않으므로 JavaScript 플러그인의 확장점을 따로 쓴다
@@ -29,4 +35,38 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
     override fun isApplicableFor(configuration: AbstractNodeTargetRunProfile): Boolean = true
 
     override fun <P : AbstractNodeTargetRunProfile> createEditor(configuration: P): SettingsEditor<P> = DirenvSettingsEditor()
+
+    // Node.js·npm 실행 상태는 RC env를 envData에 채운 뒤 addNodeOptionsTo를 호출하므로, 그 시점에 direnv 변수를 병합한다
+    // (IU 2026.1.5 NodeJsRunProfileState·NpmRunProfileState.startProcess 바이트코드)
+    override fun createLaunchSession(configuration: AbstractNodeTargetRunProfile, environment: ExecutionEnvironment): NodeRunConfigurationLaunchSession? {
+        val settings = configuration.getCopyableUserData(DirenvSettings.KEY)
+        return sessionFor(settings) { targetRun ->
+            settings ?: return@sessionFor
+            val project = configuration.project
+            // 실패하면 DirenvEnvironmentLoader가 알림 후 ExecutionException으로 실행을 중단시킨다
+            val direnvEnv = DirenvEnvironmentLoader.load(project, settings, nodeWorkDir(configuration))
+            targetRun.envData = withDirenv(targetRun.envData, direnvEnv)
+        }
+    }
+
+    private fun nodeWorkDir(configuration: AbstractNodeTargetRunProfile): File =
+        DirenvRunConfigurationExtension.resolveWorkDir(null, configuration.project.basePath)
+
+    companion object {
+        // Direnv가 켜진 RC만 세션을 만든다. null이면 IDE가 건너뛴다
+        @JvmStatic
+        internal fun sessionFor(settings: DirenvSettings?, apply: (NodeTargetRun) -> Unit): NodeRunConfigurationLaunchSession? {
+            if (settings?.enabled != true) {
+                return null
+            }
+            return object : NodeRunConfigurationLaunchSession() {
+                override fun addNodeOptionsTo(targetRun: NodeTargetRun) = apply(targetRun)
+            }
+        }
+
+        // direnv 변수 위에 RC env를 덮는다(RC 우선). 부모 env 전달 여부와 env 파일 설정은 with(Map)이 그대로 유지한다
+        @JvmStatic
+        internal fun withDirenv(current: EnvironmentVariablesData, direnvEnv: Map<String, String>): EnvironmentVariablesData =
+            current.with(DirenvRunConfigurationExtension.mergeEnvironment(direnvEnv, current.envs))
+    }
 }
