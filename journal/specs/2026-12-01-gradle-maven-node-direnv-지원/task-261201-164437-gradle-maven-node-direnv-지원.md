@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 3 / 37 완료
+> 진행: 4 / 37 완료
 
 ## 이 문서를 읽는 법
 
@@ -51,7 +51,7 @@
 
 > **경로 접두사:** `src/main/kotlin/com/ddoong2/direnvloader` · **목적:** 이 Lane은 direnv 실행 흐름과 설정 직렬화를 새 확장이 재사용하게 만든다(spec 변경 1).
 
-- [ ] **A-1** `DirenvEnvironmentLoader.load`는 설치 확인·trust·export·성공 알림·실패 알림 후 `ExecutionException` 흐름을 실행하고 direnv 변수 맵을 돌려준다.
+- [x] **A-1** `DirenvEnvironmentLoader.load`는 설치 확인·trust·export·성공 알림·실패 알림 후 `ExecutionException` 흐름을 실행하고 direnv 변수 맵을 돌려준다.
   - 파일: `DirenvEnvironmentLoader.kt`(신규), `DirenvRunConfigurationExtension.kt`
   - 변경: `updateJavaParameters` 55~88행의 흐름을 옮기고, `updateJavaParameters`는 `load`를 호출한다.
   - 검증: 기존 `DirenvRunConfigurationExtensionTest` 통과, Java RC 회귀 없음(spec 변경 1 성공 조건 2)

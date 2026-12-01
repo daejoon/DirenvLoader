@@ -60,32 +60,9 @@ class DirenvRunConfigurationExtension : RunConfigurationExtension() {
         val project = configuration.project
         val workDir = resolveWorkDir(params.workingDirectory, project.basePath, moduleContentRoots(configuration))
 
-        // direnv 설치 확인
-        if (!DirenvCommandExecutor.isDirenvInstalled()) {
-            DirenvNotifier.notifyNotInstalled(project)
-            throw ExecutionException("direnv is not installed.")
-        }
-
-        try {
-            // Trust 옵션 활성화 시 direnv allow 실행
-            if (settings.trust) {
-                DirenvCommandExecutor.allow(workDir)
-            }
-
-            // direnv export json으로 환경변수 로드
-            val direnvEnv = DirenvCommandExecutor.exportJson(workDir)
-            val merged = mergeEnvironment(direnvEnv, params.env)
-
-            // 병합된 환경변수 적용
-            params.env = merged
-            DirenvNotifier.notifyLoaded(project, direnvEnv.size)
-        } catch (e: DirenvBlockedException) {
-            DirenvNotifier.notifyBlocked(project)
-            throw ExecutionException(e.message)
-        } catch (e: DirenvException) {
-            DirenvNotifier.notifyError(project, e.message ?: "")
-            throw ExecutionException(e.message)
-        }
+        // 실패하면 DirenvEnvironmentLoader가 알림 후 ExecutionException으로 실행을 중단시킨다
+        val direnvEnv = DirenvEnvironmentLoader.load(project, settings, workDir)
+        params.env = mergeEnvironment(direnvEnv, params.env)
     }
 
     // RC에 지정된 모듈의 content root 경로 (모듈 미지정·dispose 시 빈 목록)
