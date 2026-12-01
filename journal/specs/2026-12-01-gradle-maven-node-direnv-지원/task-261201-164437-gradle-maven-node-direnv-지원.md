@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 33 / 38 완료
+> 진행: 36 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -189,7 +189,11 @@
 
 ## 최종 검증
 
-- [ ] **V-1** 작업자는 `./gradlew build`(테스트 포함)를 실행하고 통과를 확인한다.
-- [ ] **V-2** 작업자는 `./gradlew verifyPlugin`을 실행하고 통과를 확인한다.
+- [x] **V-1** 작업자는 `./gradlew build`(테스트 포함)를 실행하고 통과를 확인한다.
+  - 결과: 충족 · `./gradlew build --rerun-tasks`(HEAD `648ed70`, 작업 트리 변경 없음) 종료 0, 프로젝트 전체 테스트 76건 실패 0건이다.
+- [x] **V-2** 작업자는 `./gradlew verifyPlugin`을 실행하고 통과를 확인한다.
+  - 결과: 충족 · HEAD `648ed70`에서 종료 0, 1.2.0이 IU-261.27258.169·IU-262.12573.58·IU-263.8311.100 모두 Compatible이다. Experimental API 9건(`ExternalSystemExecutionAware`의 원격 판정)과 IU 263 deprecated 1건(`GradleTaskManagerExtension.configureTasks` override)이 보고됐다.
 - [ ] **V-3** 작업자는 clarify 성공 기준(`AC-1`~`AC-11`)을 모두 충족했는지 확인한다.
-- [ ] **V-4** 작업자는 규칙 리뷰(`rules-reviewer`)를 실행하고, 차단 지적마다 수정 또는 미처리 사유를 기록했는지 확인한다.
+  - 결과: 대기 · `AC-8`(RC env 우선), `AC-10`(Direnv 끔 → direnv 미실행), `AC-11`(1.1.1과 같은 저장 속성)은 단위 테스트로 로직을 확인했다. `AC-1`~`AC-7`, `AC-9`는 실제 프로세스 env·편집 화면을 관찰해야 하므로 S-4(`runIde` 수동 확인) 뒤에 확인한다.
+- [x] **V-4** 작업자는 규칙 리뷰(`rules-reviewer`)를 실행하고, 차단 지적마다 수정 또는 미처리 사유를 기록했는지 확인한다.
+  - 결과: 충족 · 브랜치 전체 diff(merge-base `b0accdf`..`7249dd6`) 리뷰에서 차단 1건·권고 1건·확인 1건이 나왔다. 차단 1(Gradle 원격 실행에서도 direnv 실행)은 `648ed70`에서 고쳤고 B-6에 기록했다. 권고 1(Gradle 작업 디렉토리의 content root)은 의도된 생략으로 B-3에 사유를 기록했다. 확인 1(Gradle 연결부의 실제 반영)은 S-4에서 확인한다.
