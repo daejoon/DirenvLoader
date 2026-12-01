@@ -11,6 +11,8 @@ requester: daejoon
 
 > Clarify · 요구사항 정의
 
+> 관련 문서: [기술 Spec →](./spec-261201-164235-gradle-maven-node-direnv-지원.md)
+
 ## 📖 이 문서를 읽는 법
 
 - 굵게 쓴 키워드(`MUST`·`MUST NOT`·`SHOULD`·`SHOULD NOT`·`MAY`)가 있는 문장은 요구다. 키워드의 뜻은 [문서 작성 규약](../../../docs/guides/document-conventions.md)을 따른다.
