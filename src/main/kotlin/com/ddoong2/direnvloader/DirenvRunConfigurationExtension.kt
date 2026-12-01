@@ -20,15 +20,11 @@ class DirenvRunConfigurationExtension : RunConfigurationExtension() {
     override fun getSerializationId(): String = SERIALIZATION_ID
 
     override fun readExternal(runConfiguration: RunConfigurationBase<*>, element: Element) {
-        val enabled = element.getAttributeValue(ATTR_ENABLED, "false").toBoolean()
-        val trust = element.getAttributeValue(ATTR_TRUST, "false").toBoolean()
-        runConfiguration.putCopyableUserData(DirenvSettings.KEY, DirenvSettings(enabled, trust))
+        runConfiguration.putCopyableUserData(DirenvSettings.KEY, DirenvSettingsSerializer.read(element))
     }
 
     override fun writeExternal(runConfiguration: RunConfigurationBase<*>, element: Element) {
-        val settings = runConfiguration.getCopyableUserData(DirenvSettings.KEY) ?: return
-        element.setAttribute(ATTR_ENABLED, settings.enabled.toString())
-        element.setAttribute(ATTR_TRUST, settings.trust.toString())
+        DirenvSettingsSerializer.write(runConfiguration.getCopyableUserData(DirenvSettings.KEY), element)
     }
 
     override fun getEditorTitle(): String = "Direnv"
@@ -77,8 +73,6 @@ class DirenvRunConfigurationExtension : RunConfigurationExtension() {
 
     companion object {
         private const val SERIALIZATION_ID = "com.ddoong2.direnvloader"
-        private const val ATTR_ENABLED = "direnv-enabled"
-        private const val ATTR_TRUST = "direnv-trust"
 
         // Java 플러그인의 ExternalSystemRunConfigurationJavaExtension은 Gradle RC 실행 때 빈 JavaParameters로
         // updateJavaParameters를 호출하고 VM 옵션만 복사한다. env는 버려지므로 이 호출에서는 direnv를 실행하지 않는다

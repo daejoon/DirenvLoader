@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 5 / 37 완료
+> 진행: 6 / 37 완료
 
 ## 이 문서를 읽는 법
 
@@ -61,7 +61,7 @@
 - [x] **A-3** `DirenvRunConfigurationExtension.updateJavaParameters`는 `ExternalSystemRunConfiguration`에서 호출되면 direnv를 실행하지 않고 반환한다.
   - 파일: `DirenvRunConfigurationExtension.kt`
   - 검증: spec 변경 1 성공 조건 1, clarify 에지 "Java 브리지 빈 호출"
-- [ ] **A-4** `DirenvSettingsSerializer`는 `direnv-enabled`·`direnv-trust` 속성을 읽고 쓰며, `DirenvRunConfigurationExtension`은 이 객체를 호출한다.
+- [x] **A-4** `DirenvSettingsSerializer`는 `direnv-enabled`·`direnv-trust` 속성을 읽고 쓰며, `DirenvRunConfigurationExtension`은 이 객체를 호출한다.
   - 파일: `DirenvSettingsSerializer.kt`(신규), `DirenvRunConfigurationExtension.kt`
   - 검증: 직렬화 왕복 단위 테스트, `AC-11`의 저장 형식 유지
 
