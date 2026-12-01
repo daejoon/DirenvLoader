@@ -23,7 +23,7 @@
 - 전제: spec `전제·리스크`의 전제 2건(251 API 존재, Gradle 하위 프로세스의 env 상속)을 그대로 따른다.
 - 리스크: Maven env 맵이 수정 불가 맵이면 Phase 3의 주입 방식이 바뀐다. 이 확인은 Phase 3 착수 전에 바이트코드로 한다(task `S-1`).
 - 리스크: 위임 provider의 `order="first"` 동작이 확인되지 않으면 Phase 2의 위임 실행 부분(spec 변경 3)만 보류하고 나머지는 진행한다(task `S-2`).
-- 리스크: 251 빌드에 확장점이 없으면 `sinceBuildVersion` 변경이 필요해진다. 이것은 clarify 범위 밖이므로 그때 사용자에게 확인한다(task `S-3`).
+- 리스크: 251 빌드에는 Maven 스크립트 방식 확장점이 없다. 사용자는 구현 단계에서 `sinceBuildVersion`을 261로 올리기로 정했고, 이 변경은 Phase 2 착수 전에 빌드 설정 단위로 먼저 반영한다(task `F-5`).
 
 ## Phase 1: 공통 기반 (spec 변경 1, 변경 5의 직렬화 분리)
 

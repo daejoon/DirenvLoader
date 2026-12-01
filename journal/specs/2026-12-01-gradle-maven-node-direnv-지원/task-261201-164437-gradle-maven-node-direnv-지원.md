@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 6 / 37 완료
+> 진행: 6 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -28,7 +28,7 @@
 - [x] **S-1** 확인: 작업자는 `MavenShCommandLineState.applyCharset`이 돌려주는 env 맵이 수정 가능한 맵인지 IU 2026.1.5 바이트코드로 확인한다(spec 변경 4 리스크).
   - 결과: 확인 · `getEnv`가 `java.util.HashMap`을 만들고 `applyCharset`가 같은 맵에 `put` 후 반환한다(IU 2026.1.5 `MavenShCommandLineState`). 맵에는 IDE가 `JAVA_HOME`·`MAVEN_OPTS`·`MAVEN_BASEDIR`를 넣는다.
 - [x] **S-2** 확인: 작업자는 `org.jetbrains.plugins.gradle.executionEnvironmentProvider` 확장점이 `order="first"` 등록을 따르고, 첫 번째로 `isApplicable`이 `true`인 provider를 쓰는지 바이트코드로 확인한다(spec 변경 3 리스크).
-  - 결과: 확인 · `GradleProjectTaskRunner.createExecutionEnvironment`는 `EP_NAME.findFirstSafe { it.isApplicable(task) }`로 첫 번째 적용 가능 provider를 쓴다(IU 2026.1.5).
+  - 결과: 확인 · `GradleProjectTaskRunner.createExecutionEnvironment`는 `EP_NAME.findFirstSafe`와 `isApplicable` 조건으로 첫 번째 적용 가능 provider를 쓴다(IU 2026.1.5).
 
 ## 실행 가이드
 
@@ -148,7 +148,7 @@
   - 검증: 단위 테스트(clarify 에지 5, 기존 `parseExportJson` 동작 재사용)
 - [ ] **E-6** 플러그인은 NodeJS·Gradle·Maven 플러그인이 없는 IDE에서 해당 연동만 비활성화한 채 로드된다.
   - 파일: `plugin.xml`, `META-INF/direnv-*.xml`
-  - 검증: `./gradlew runPluginVerifier`의 IntelliJ IDEA Community 대상 결과(clarify 에지 7)
+  - 검증: `./gradlew verifyPlugin` 결과와 optional depends 구조(clarify 에지 7)
 
 ## Lane F: 문서·버전
 
@@ -162,12 +162,15 @@
   - 파일: `CHANGELOG.md`
 - [ ] **F-4** `gradle.properties`의 `pluginVersion`은 1.2.0이다.
   - 파일: `gradle.properties`
+- [ ] **F-5** `gradle.properties`의 `sinceBuildVersion`은 261이고 `platformVersion`은 2026.1.5.2다(구현 단계 결정, Lane B 착수 전에 반영).
+  - 파일: `gradle.properties`
+  - 검증: `./gradlew test`, `./gradlew verifyPluginStructure`
 
 ## 동기화: 외부 확인 1
 
 > **선행 조건:** Lane B·C·D·E 완료
 
-- [ ] **S-3** 검증: 작업자는 `./gradlew runPluginVerifier`로 251·263 대상에서 새 확장점 관련 호환성 오류가 0건인지 확인한다(clarify 가정 1).
+- [ ] **S-3** 검증: 작업자는 `./gradlew verifyPlugin`으로 새 확장점 관련 호환성 오류가 0건인지 확인한다(clarify 가정 1, 최소 지원 261).
 - [ ] **S-4** 검증: 사용자는 `./gradlew runIde`에서 Gradle 태스크 RC(빌드 스크립트·test·bootRun), Gradle 위임 실행, Maven 두 실행 방식, Node.js·npm RC의 env 반영과 RC env 우선을 확인한다(clarify 가정 3, `AC-1`~`AC-11`).
 
 ## 최종 검증

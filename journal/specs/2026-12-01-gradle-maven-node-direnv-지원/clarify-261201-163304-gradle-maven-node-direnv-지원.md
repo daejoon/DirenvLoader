@@ -48,6 +48,7 @@ Direnv Loader 플러그인은 Direnv를 켠 Gradle·Maven·Node Run Configuratio
 - README와 `plugin.xml` 설명의 지원 RC 목록을 실제 동작에 맞게 고치고, Shell Script RC 미지원을 적는다.
 - `CHANGELOG.md`에 영어 항목을 추가하고 `pluginVersion`을 1.2.0으로 올린다.
 - `docs/guides/document-conventions.md`(요구 키워드 표)를 템플릿에서 만들어 별도 커밋한다.
+- `gradle.properties`의 `sinceBuildVersion`을 261로, `platformVersion`을 2026.1.5.2로 올린다.
 
 ### ❌ 제외
 
@@ -64,7 +65,7 @@ Direnv Loader 플러그인은 Direnv를 켠 Gradle·Maven·Node Run Configuratio
 |------|------|------|
 | 기술 | 플러그인은 Gradle·Maven·NodeJS 연동 코드를 optional depends(`com.intellij.gradle`, `org.jetbrains.idea.maven`, `NodeJS`)와 그에 대응하는 `META-INF/direnv-*.xml`로 **MUST** 등록한다. | MUST |
 | 기술 | 플러그인은 신규 외부 라이브러리를 **MUST NOT** 추가한다. | MUST NOT |
-| 기술 | 플러그인은 `sinceBuildVersion` 251과 `untilBuildVersion` `263.*` 범위의 모든 IDE에서 **MUST** 동작한다. | MUST |
+| 기술 | 플러그인은 `sinceBuildVersion` 261과 `untilBuildVersion` `263.*` 범위의 모든 IDE에서 **MUST** 동작한다. | MUST |
 | 기술 | 플러그인은 RC XML에 저장하는 Direnv 설정 속성(`direnv-enabled`, `direnv-trust`)의 이름과 형식을 **MUST** 유지한다. | MUST |
 | 기술 | 플러그인은 `GeneralCommandLine`과 IDE API에서 얻은 작업 디렉토리가 null인 경우를 **MUST** 처리한다. | MUST |
 | 비즈니스 | 플러그인은 이미 Direnv를 체크해 둔 Gradle·Maven RC의 저장 값을 업데이트 후에도 **MUST** 그대로 인식한다. | MUST |
@@ -116,6 +117,9 @@ Direnv Loader 플러그인은 Direnv를 켠 Gradle·Maven·Node Run Configuratio
 - **환경변수 병합 우선순위 (개발 판단)** → RC 환경변수가 direnv 값보다 우선한다 — 근거: `DirenvRunConfigurationExtension.kt:105-110`과 `plugin.xml` 설명의 Environment Variable Priority 표.
 - **Gradle 탭 중복 방지 (개발 판단)** → Gradle 전용 확장을 추가하면 Java 브리지 탭과 탭이 2개가 되므로, 한쪽만 탭을 제공한다. 어느 쪽에 둘지는 저장 형식 유지 조건 안에서 spec 단계에서 정한다 — 근거: `ExternalSystemRunConfigurationJavaExtension.appendEditors`·`createFragments`(IU 2026.1.5 바이트코드).
 - **참조 구현 (개발 판단)** → `src/main/kotlin/com/ddoong2/direnvloader/DirenvRunConfigurationExtension.kt` — 설정 직렬화 속성, 작업 디렉토리 결정(`resolveWorkDir`), 병합(`mergeEnvironment`), 알림·예외 처리 흐름을 공통으로 재사용한다.
+- **Maven 스크립트 방식의 direnv 실패 처리 (spec 단계)** → `MavenExecutionConfiguratorProvider`는 IDE가 예외를 삼키므로, 이 경로만 알림 후 direnv 변수 없이 실행을 계속한다.
+- **원격 target 실행 (spec 단계)** → WSL·Docker·SSH 같은 원격 target에서는 direnv를 실행하지 않고 정보 알림만 띄운다.
+- **최소 지원 버전 (구현 단계)** → Maven 스크립트 방식 API(`MavenExecutionConfiguratorProvider`)가 251·253에 없어 `sinceBuildVersion`을 261로 올린다. 251~253 사용자는 1.1.1에 머문다.
 
 ## ❓ 미해소 항목 / 가정
 
@@ -123,7 +127,7 @@ Direnv Loader 플러그인은 Direnv를 켠 Gradle·Maven·Node Run Configuratio
 
 | 항목 | 상태 / 검증 |
 |------|------------|
-| `externalSystem.runConfigurationEx`, `JavaScript.nodeRunConfigurationExtension`, Gradle·Maven 주입 지점 API가 251(2025.1) 빌드에 있다고 가정한다. 로컬에는 2026.1.5(261)와 2025.3(253) 배포본만 있어 확인하지 못했다. | 미확인 — 구현 후 `./gradlew verifyPlugin`과 Plugin Verifier로 확인 |
+| 새 확장점 API의 최소 버전 존재 여부를 251 배포본(251.29188.11)으로 확인했다. Gradle·Node API는 251에 있고, `MavenExecutionConfiguratorProvider`는 251·253에 없고 261에 있다. | 해소 — 최소 지원 버전을 261로 올리기로 결정 |
 | Maven 스크립트 방식(`MavenShCommandLineState`)과 Gradle 위임 실행(`GradleBaseApplicationEnvironmentProvider`)에 공개 확장 지점이 있다고 가정한다. 이 두 경로는 `JavaRunConfigurationExtensionManager.updateJavaParameters`를 호출하지 않는다. | 미확인 — spec 단계에서 주입 지점을 조사하고, 공개 API가 없으면 범위를 다시 확인 |
 | Gradle Tooling API로 넣은 환경변수를 test·JavaExec·bootRun 하위 프로세스가 기본으로 물려받는다고 가정한다. | 미확인 — `runIde` 수동 검증으로 확인 |
 

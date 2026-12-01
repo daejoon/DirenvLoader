@@ -23,7 +23,7 @@
 
 ## 전제·리스크
 
-- 전제: 사용한 확장점(`com.intellij.externalSystem.runConfigurationEx`, `org.jetbrains.plugins.gradle.taskManager`, `org.jetbrains.plugins.gradle.executionEnvironmentProvider`, `org.jetbrains.idea.maven.runner.executionConfigurator`, `JavaScript.nodeRunConfigurationExtension`)이 251(2025.1) 빌드에도 있다고 본다. 이 문서의 근거는 IU 2026.1.5(261.27258.169) 바이트코드이고, 251 배포본은 로컬에 없다(clarify 가정 1).
+- 전제: 구현 단계에서 251 배포본(251.29188.11)을 확인했다. Gradle·Node 확장점은 251에 있지만 `org.jetbrains.idea.maven.runner.executionConfigurator`(`MavenExecutionConfiguratorProvider`)는 251·253에 없고 261에 있다. 사용자는 최소 지원 버전을 261로 올리기로 정했다(clarify 결정 사항). 이 문서의 바이트코드 근거는 IU 2026.1.5(261.27258.169)다.
 - 전제: Gradle Tooling API에 넘긴 환경변수를 test·JavaExec·bootRun 하위 프로세스가 기본으로 물려받는다고 본다(clarify 가정 3).
 - 리스크: `MavenShCommandLineState.collectParameters`는 `MavenExecutionConfiguratorProvider`를 `forEachExtensionSafe`로 호출해 플러그인 예외를 삼킨다. 그래서 Maven 스크립트 방식은 direnv 실패 시 실행을 멈추지 못한다. 사용자는 이 경로에서 알림 후 direnv 변수 없이 계속하기로 정했다(spec 작성 전 확인).
 - 리스크: `MavenShCommandLineState`가 `configureParameters`에 넘기는 env 맵이 수정 가능한 맵인지 확인하지 못했다. 수정 불가 맵이면 변경 4의 주입 방식을 다시 정한다.
@@ -47,7 +47,7 @@
 - 구현은 clarify의 성공 기준 `AC-1`~`AC-11`을 **MUST** 모두 충족한다.
 - 구현은 `./gradlew build`를 **MUST** 통과한다.
 - 구현은 `./gradlew verifyPlugin`을 **MUST** 통과한다.
-- 작업자는 `./gradlew runPluginVerifier`의 251·263 대상 결과에서 새 확장점 관련 호환성 오류가 0건임을 **MUST** 확인한다.
+- 작업자는 `./gradlew verifyPlugin`(Plugin Verifier) 결과에서 새 확장점 관련 호환성 오류가 0건임을 **MUST** 확인한다.
 - 작업자는 `./gradlew runIde`로 Gradle·Maven·Node RC 수동 검증 결과를 **MUST** 기록한다.
 - 작업자는 규칙 리뷰(`rules-reviewer`)를 **MUST** 실행한다.
 - 작업자는 규칙 리뷰의 차단 지적마다 수정 커밋 또는 미처리 사유를 **MUST** 기록한다.
@@ -325,7 +325,8 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
 - 변경 후 구조: `direnv-nodejs.xml`은 `JavaScript.nodeRunConfigurationExtension`을 등록한다.
 - 변경 후 구조: `build.gradle.kts`는 `bundledPlugin`으로 `com.intellij.gradle`, `org.jetbrains.idea.maven`, `JavaScript`, `NodeJS`를 컴파일 대상에 추가한다.
 - 변경 후 구조: `README.md`와 `plugin.xml` 설명은 지원 RC(Java 계열, Gradle 태스크·위임 실행, Maven, Node)와 미지원 RC(Shell Script), 원격 target 미지원, Maven 스크립트 방식의 실패 시 계속 동작을 적는다.
-- 변경 후 구조: `CHANGELOG.md`의 `## 1.2.0`에 영어 Added·Fixed 항목을 적고, `gradle.properties`의 `pluginVersion`을 1.2.0으로 바꾼다.
+- 변경 후 구조: `CHANGELOG.md`의 `## 1.2.0`에 영어 Added·Fixed·Changed(최소 지원 2026.1) 항목을 적고, `gradle.properties`의 `pluginVersion`을 1.2.0으로 바꾼다.
+- 변경 후 구조: `gradle.properties`의 `sinceBuildVersion`은 261, `platformVersion`은 2026.1.5.2로 바꾼다.
 - 영향 범위: 플러그인 설명(Marketplace), 빌드 의존성(번들 플러그인, 새 외부 라이브러리 아님)
 
 **Before**
@@ -351,5 +352,5 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
 
 - 성공 조건: `./gradlew verifyPlugin`은 새 `config-file` 3개를 오류 없이 **MUST** 통과한다.
 - 성공 조건: `CHANGELOG.md`의 1.2.0 항목은 영어로 **MUST** 작성된다.
-- 테스트 방법: `./gradlew verifyPlugin`, `./gradlew runPluginVerifier`, `./gradlew buildPlugin`
+- 테스트 방법: `./gradlew verifyPluginStructure`, `./gradlew verifyPlugin`, `./gradlew buildPlugin`
 - 회귀 확인 대상: Spring Boot optional depends(`direnv-spring-boot.xml`), IntelliJ IDEA Community에서의 플러그인 로드
