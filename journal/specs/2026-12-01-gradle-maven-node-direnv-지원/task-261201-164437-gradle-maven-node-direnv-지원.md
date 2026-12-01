@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 20 / 38 완료
+> 진행: 21 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -127,7 +127,7 @@
 - [x] **D-4** `nodeWorkDir`는 `NodeJsRunConfiguration`의 working directory, `NpmRunConfiguration`의 `package.json` 상위 디렉토리, 그 외 Node RC의 project basePath를 `resolveWorkDir`에 넘긴다.
   - 파일: `DirenvNodeRunConfigurationExtension.kt`
   - 검증: 경로 선택 단위 테스트(RC 종류별 입력 문자열 기준)
-- [ ] **D-5** 세션은 원격 target이면 `envData`를 바꾸지 않고 정보 알림을 한 번 띄운다.
+- [x] **D-5** 세션은 원격 target이면 `envData`를 바꾸지 않고 정보 알림을 한 번 띄운다.
   - 파일: `DirenvNodeRunConfigurationExtension.kt`
   - 검증: spec 변경 5의 원격 target 규칙
 

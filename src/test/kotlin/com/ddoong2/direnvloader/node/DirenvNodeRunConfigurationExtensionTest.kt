@@ -32,6 +32,37 @@ class DirenvNodeRunConfigurationExtensionTest {
         assertNull(DirenvNodeRunConfigurationExtension.packageJsonDir(" "))
     }
 
+    // 원격 target(WSL·Docker·SSH)이면 로컬 direnv를 실행하지 않고 env를 그대로 둔 채 미지원 알림을 띄운다
+    @Test
+    fun envDataFor_remote_keepsEnvAndNotifiesWithoutLoading() {
+        val current = EnvironmentVariablesData.create(mapOf("FOO" to "from_rc"), true)
+        var notified = 0
+        var loaded = 0
+
+        val result = DirenvNodeRunConfigurationExtension.envDataFor(current, remote = true, notifyRemote = { notified++ }) {
+            loaded++
+            mapOf("BAR" to "from_direnv")
+        }
+
+        assertEquals(mapOf("FOO" to "from_rc"), result.envs)
+        assertEquals(1, notified)
+        assertEquals(0, loaded)
+    }
+
+    // 로컬 실행이면 direnv 변수를 병합하고 알림을 띄우지 않는다
+    @Test
+    fun envDataFor_local_mergesDirenv() {
+        val current = EnvironmentVariablesData.create(mapOf("FOO" to "from_rc"), true)
+        var notified = 0
+
+        val result = DirenvNodeRunConfigurationExtension.envDataFor(current, remote = false, notifyRemote = { notified++ }) {
+            mapOf("BAR" to "from_direnv")
+        }
+
+        assertEquals(mapOf("FOO" to "from_rc", "BAR" to "from_direnv"), result.envs)
+        assertEquals(0, notified)
+    }
+
     // direnv 변수를 넣되 RC env에 같은 키가 있으면 RC 값을 유지한다
     @Test
     fun withDirenv_rcKeyKeepsRcValueAndAddsDirenv() {

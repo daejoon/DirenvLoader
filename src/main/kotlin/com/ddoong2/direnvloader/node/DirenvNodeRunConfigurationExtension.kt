@@ -1,12 +1,14 @@
 package com.ddoong2.direnvloader.node
 
 import com.ddoong2.direnvloader.DirenvEnvironmentLoader
+import com.ddoong2.direnvloader.DirenvNotifier
 import com.ddoong2.direnvloader.DirenvRunConfigurationExtension
 import com.ddoong2.direnvloader.DirenvSettings
 import com.ddoong2.direnvloader.DirenvSettingsEditor
 import com.ddoong2.direnvloader.DirenvSettingsSerializer
 import com.intellij.execution.configuration.EnvironmentVariablesData
 import com.intellij.execution.runners.ExecutionEnvironment
+import com.intellij.execution.target.local.LocalTargetEnvironmentRequest
 import com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile
 import com.intellij.javascript.nodejs.execution.NodeTargetRun
 import com.intellij.javascript.nodejs.execution.runConfiguration.AbstractNodeRunConfigurationExtension
@@ -45,9 +47,13 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
         return sessionFor(settings) { targetRun ->
             settings ?: return@sessionFor
             val project = configuration.project
-            // 실패하면 DirenvEnvironmentLoader가 알림 후 ExecutionException으로 실행을 중단시킨다
-            val direnvEnv = DirenvEnvironmentLoader.load(project, settings, nodeWorkDir(configuration))
-            targetRun.envData = withDirenv(targetRun.envData, direnvEnv)
+            targetRun.envData = envDataFor(
+                targetRun.envData,
+                remote = targetRun.request !is LocalTargetEnvironmentRequest,
+                notifyRemote = { DirenvNotifier.notifyRemoteTargetUnsupported(project) },
+                // 실패하면 DirenvEnvironmentLoader가 알림 후 ExecutionException으로 실행을 중단시킨다
+                load = { DirenvEnvironmentLoader.load(project, settings, nodeWorkDir(configuration)) },
+            )
         }
     }
 
@@ -78,6 +84,21 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
         @JvmStatic
         internal fun packageJsonDir(packageJsonPath: String?): String? =
             packageJsonPath?.takeIf { it.isNotBlank() }?.let { File(it).parent }
+
+        // 원격 target이면 로컬 .envrc 값을 원격 프로세스에 넣지 않고(로컬 실행에만 적용) 알림만 띄운다
+        @JvmStatic
+        internal fun envDataFor(
+            current: EnvironmentVariablesData,
+            remote: Boolean,
+            notifyRemote: () -> Unit,
+            load: () -> Map<String, String>,
+        ): EnvironmentVariablesData {
+            if (remote) {
+                notifyRemote()
+                return current
+            }
+            return withDirenv(current, load())
+        }
 
         @JvmStatic
         internal fun withDirenv(current: EnvironmentVariablesData, direnvEnv: Map<String, String>): EnvironmentVariablesData =
