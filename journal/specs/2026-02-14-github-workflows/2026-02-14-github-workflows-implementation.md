@@ -16,7 +16,7 @@
 - Create: `.github/workflows/build.yml`
 
 **참고 문서:**
-- `docs/plans/2026-02-14-github-workflows-design.md` - 설계 문서
+- `journal/specs/2026-02-14-github-workflows/2026-02-14-github-workflows-design.md` - 설계 문서
 - `build.gradle.kts` - Gradle 빌드 설정 (changelog, signing, publishing, pluginVerification 구성 확인)
 - `gradle.properties` - 플러그인 버전, Java 버전(17), 플랫폼 설정
 
