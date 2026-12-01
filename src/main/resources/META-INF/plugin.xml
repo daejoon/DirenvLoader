@@ -18,8 +18,10 @@
             for each Run Configuration via two simple checkboxes in the Run Configuration editor.</li>
         <li><b>Trust Management</b> — Optionally auto-allow blocked <code>.envrc</code> files
             with the "Trust .envrc" option, eliminating the need to run <code>direnv allow</code> manually.</li>
-        <li><b>Broad Run Configuration Support</b> — Works with Java applications, JUnit tests,
-            Gradle tasks, Spring Boot configurations, and any other Run Configuration type.</li>
+        <li><b>Broad Run Configuration Support</b> — Works with Java-based configurations (Java applications,
+            JUnit tests, Spring Boot), Gradle task configurations and Gradle-delegated runs
+            ("Build and run using: Gradle"), Maven configurations (script-based and JVM-based),
+            and Node.js, npm, and other Node-based configurations. Shell Script configurations are not supported.</li>
         <li><b>Non-Intrusive Notifications</b> — Displays balloon notifications for success
             (number of loaded variables), warnings (direnv not installed, .envrc blocked),
             and errors (command failures, timeouts).</li>
@@ -44,7 +46,18 @@
     </table>
     <ul>
         <li>Run Configuration variables <b>always take precedence</b> over direnv variables.</li>
-        <li>The working directory for direnv is resolved from the Run Configuration's <b>working directory</b>, falling back to the <b>project root path</b> when it is empty or does not exist. When it resolves to the project root, the Run Configuration's module content root is used instead, so subprojects in a Multi-Project Workspace load their own <code>.envrc</code>. <code>.envrc</code> file lookup is delegated to the direnv CLI.</li>
+        <li>The working directory for direnv is resolved from the Run Configuration's <b>working directory</b>, falling back to the <b>project root path</b> when it is empty or does not exist. When it resolves to the project root, the Run Configuration's module content root is used instead, so subprojects in a Multi-Project Workspace load their own <code>.envrc</code>. Gradle configurations use the Gradle project path, and npm configurations use the directory containing <code>package.json</code>. <code>.envrc</code> file lookup is delegated to the direnv CLI.</li>
+    </ul>
+
+    <h3>Limitations</h3>
+    <ul>
+        <li>When a Gradle, Maven, or Node configuration runs on a remote target (WSL, Docker, SSH),
+            direnv variables are not applied and a notification is shown instead.</li>
+        <li>If direnv fails (not installed, <code>.envrc</code> blocked, command error), Java-based, Gradle,
+            and Node configurations stop the run after a notification. Maven script-based runs
+            (the IntelliJ IDEA 2026.1 default) show a notification and continue without direnv variables.</li>
+        <li>In Maven script-based runs, <code>JAVA_HOME</code>, <code>MAVEN_OPTS</code>, and <code>MAVEN_BASEDIR</code>
+            set by the IDE are not overridden by <code>.envrc</code> values.</li>
     </ul>
 
     <h3>Requirements</h3>

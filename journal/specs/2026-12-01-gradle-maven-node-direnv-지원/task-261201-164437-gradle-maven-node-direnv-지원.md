@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 30 / 38 완료
+> 진행: 31 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -167,7 +167,7 @@
 
 - [x] **F-1** `README.md`는 지원 RC, Shell Script 미지원, 원격 target 미지원, Maven 스크립트 방식의 실패 시 계속 동작을 적는다.
   - 파일: `README.md`
-- [ ] **F-2** `plugin.xml`의 description은 F-1과 같은 지원 범위를 영어로 적는다.
+- [x] **F-2** `plugin.xml`의 description은 F-1과 같은 지원 범위를 영어로 적는다.
   - 파일: `src/main/resources/META-INF/plugin.xml`
 - [ ] **F-3** `CHANGELOG.md`는 `## 1.2.0`에 영어 Added·Fixed 항목을 적는다.
   - 파일: `CHANGELOG.md`
