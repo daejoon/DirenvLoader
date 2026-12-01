@@ -26,6 +26,24 @@ class DirenvGradleRunConfigurationExtensionTest {
         assertEquals(false, loaded)
     }
 
+    // 원격 target(WSL·Docker·SSH) 실행이면 direnv를 실행하지 않고 미지원 알림만 띄운다(값은 null)
+    @Test
+    fun direnvEnvFor_enabledRemote_notifiesWithoutLoading() {
+        var loaded = false
+        var notified = 0
+
+        val result = DirenvGradleRunConfigurationExtension.direnvEnvFor(
+            DirenvSettings(true, false),
+            mapOf("OLD" to "value"),
+            remote = true,
+            notifyRemote = { notified++ },
+        ) { loaded = true; mapOf("FOO" to "bar") }
+
+        assertNull(result)
+        assertEquals(false, loaded)
+        assertEquals(1, notified)
+    }
+
     // 설정이 없는 RC(위임 실행의 임시 Gradle RC 등)는 direnv를 실행하지 않고 이미 둔 값을 유지한다
     @Test
     fun direnvEnvFor_noSettings_keepsCurrentValue() {

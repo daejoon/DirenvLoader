@@ -1,13 +1,16 @@
 package com.ddoong2.direnvloader.gradle
 
 import com.ddoong2.direnvloader.DirenvEnvironmentLoader
+import com.ddoong2.direnvloader.DirenvNotifier
 import com.ddoong2.direnvloader.DirenvRunConfigurationExtension
 import com.ddoong2.direnvloader.DirenvSettings
 import com.intellij.execution.Executor
 import com.intellij.execution.configurations.RunnerSettings
 import com.intellij.execution.configurations.SimpleJavaParameters
+import com.intellij.openapi.externalSystem.service.execution.ExternalSystemExecutionAware
 import com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration
 import com.intellij.openapi.externalSystem.service.execution.configuration.ExternalSystemRunConfigurationExtension
+import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.UserDataHolderBase
 import org.jetbrains.plugins.gradle.service.execution.GradleRunConfiguration
 
@@ -27,7 +30,12 @@ class DirenvGradleRunConfigurationExtension : ExternalSystemRunConfigurationExte
         val project = configuration.project
         // ExternalSystemRunConfiguration은 raw 타입으로 상속돼 user data 제네릭이 지워지므로 UserDataHolderBase로 받는다
         val holder: UserDataHolderBase = configuration
-        val env = direnvEnvFor(holder.getCopyableUserData(DirenvSettings.KEY), holder.getUserData(DirenvGradleKeys.DIRENV_ENV)) { settings ->
+        val env = direnvEnvFor(
+            holder.getCopyableUserData(DirenvSettings.KEY),
+            holder.getUserData(DirenvGradleKeys.DIRENV_ENV),
+            remote = isRemoteRun(configuration, project),
+            notifyRemote = { DirenvNotifier.notifyRemoteTargetUnsupported(project) },
+        ) { settings ->
             // 'Gradle project' 경로가 비었거나 없는 디렉토리면 Java RC와 같은 대체 규칙(project basePath)을 쓴다
             val workDir = DirenvRunConfigurationExtension.resolveWorkDir(configuration.settings.externalProjectPath, project.basePath)
             DirenvEnvironmentLoader.load(project, settings, workDir)
@@ -42,11 +50,24 @@ class DirenvGradleRunConfigurationExtension : ExternalSystemRunConfigurationExte
         internal fun direnvEnvFor(
             settings: DirenvSettings?,
             current: Map<String, String>?,
+            remote: Boolean = false,
+            notifyRemote: () -> Unit = {},
             load: (DirenvSettings) -> Map<String, String>,
         ): Map<String, String>? = when {
             settings == null -> current
-            settings.enabled -> load(settings)
-            else -> null
+            !settings.enabled -> null
+            // 원격 target에는 로컬 .envrc 값을 넣지 않으므로(로컬 실행에만 적용) direnv도 실행하지 않는다
+            remote -> {
+                notifyRemote()
+                null
+            }
+            else -> load(settings)
         }
+
+        // IDE가 실행 직전에 원격 실행을 가르는 것과 같은 판정(ExternalSystemRunnableState의 ExternalSystemExecutionAware.isRemoteRun)
+        @JvmStatic
+        internal fun isRemoteRun(configuration: ExternalSystemRunConfiguration, project: Project): Boolean =
+            ExternalSystemExecutionAware.getExtensions(configuration.settings.externalSystemId)
+                .any { it.isRemoteRun(configuration, project) }
     }
 }

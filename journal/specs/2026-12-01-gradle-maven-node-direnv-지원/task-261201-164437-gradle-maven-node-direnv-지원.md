@@ -80,6 +80,7 @@
   - 파일: `DirenvGradleRunConfigurationExtension.kt`(신규)
   - 변경: 작업 디렉토리는 `resolveWorkDir(settings.externalProjectPath, basePath, moduleContentRoots)`로 정한다.
   - 검증: `AC-1`, `AC-10`, `AC-11`, spec 변경 2 성공 조건 6(RC XML에 direnv 변수 없음)
+  - 결과: 구현 · 작업 디렉토리는 `resolveWorkDir(externalProjectPath, basePath)`로 정하고 `moduleContentRoots`는 넘기지 않는다. `moduleContentRoots`는 `ModuleBasedConfiguration`일 때만 값을 돌려주는데 Gradle RC(`ExternalSystemRunConfiguration`)는 이 타입이 아니어서 넘겨도 항상 빈 목록이다(규칙 리뷰 권고 1 처리).
 - [x] **B-4** `DirenvGradleTaskManagerExtension.configureTasks`는 `DIRENV_ENV_KEY` 값 중 `mergeAbsent` 결과를 `settings.addEnvironmentVariable`로 넣는다.
   - 파일: `DirenvGradleTaskManagerExtension.kt`
   - 검증: `AC-1`, `AC-2`, `AC-8`, `AC-9`(Gradle 탭 1개 — Java 확장 탭만 남음)
@@ -89,6 +90,7 @@
 - [x] **B-6** `DirenvGradleTaskManagerExtension.configureTasks`는 원격 target이면 env를 넣지 않고 정보 알림을 한 번 띄운다.
   - 파일: `DirenvGradleTaskManagerExtension.kt`, `DirenvNotifier.kt`(원격 미지원 알림 함수 추가)
   - 검증: spec 변경 2의 원격 target 규칙
+  - 결과: 보완 · 규칙 리뷰 차단 1에 따라 원격 판정을 direnv 실행 앞으로 옮겼다. `DirenvGradleRunConfigurationExtension.updateVMParameters`와 `DirenvGradleDelegateEnvironmentProvider`는 IDE와 같은 `ExternalSystemExecutionAware.isRemoteRun` 판정으로 원격이면 direnv를 실행하지 않고 알림만 띄운다(`direnvEnvFor_enabledRemote_notifiesWithoutLoading`). `configureTasks`의 원격 분기는 안전망으로 남겼다.
 
 ## Lane C: Maven
 

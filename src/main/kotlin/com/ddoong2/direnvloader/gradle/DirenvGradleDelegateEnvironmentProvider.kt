@@ -1,6 +1,7 @@
 package com.ddoong2.direnvloader.gradle
 
 import com.ddoong2.direnvloader.DirenvEnvironmentLoader
+import com.ddoong2.direnvloader.DirenvNotifier
 import com.ddoong2.direnvloader.DirenvRunConfigurationExtension
 import com.ddoong2.direnvloader.DirenvSettings
 import com.intellij.execution.CommonProgramRunConfigurationParameters
@@ -29,12 +30,17 @@ class DirenvGradleDelegateEnvironmentProvider : GradleExecutionEnvironmentProvid
     override fun createExecutionEnvironment(project: Project, task: ExecuteRunConfigurationTask, executor: Executor): ExecutionEnvironment? {
         val environment = delegateFor(task)?.createExecutionEnvironment(project, task, executor) ?: return null
         val settings = enabledSettings(task.runProfile) ?: return environment
-        val gradleConfiguration: UserDataHolderBase =
-            environment.runnerAndConfigurationSettings?.configuration as? ExternalSystemRunConfiguration ?: return environment
-        gradleConfiguration.putUserData(
-            DirenvGradleKeys.DIRENV_ENV,
-            DirenvEnvironmentLoader.load(project, settings, workDir(project, task.runProfile)),
-        )
+        val gradleConfiguration = environment.runnerAndConfigurationSettings?.configuration as? ExternalSystemRunConfiguration
+            ?: return environment
+        // 원격 target이면 direnv를 실행하지 않고 알림만 띄운다(Gradle 태스크 RC와 같은 규칙)
+        val direnvEnv = DirenvGradleRunConfigurationExtension.direnvEnvFor(
+            settings,
+            current = null,
+            remote = DirenvGradleRunConfigurationExtension.isRemoteRun(gradleConfiguration, project),
+            notifyRemote = { DirenvNotifier.notifyRemoteTargetUnsupported(project) },
+        ) { DirenvEnvironmentLoader.load(project, it, workDir(project, task.runProfile)) }
+        val holder: UserDataHolderBase = gradleConfiguration
+        holder.putUserData(DirenvGradleKeys.DIRENV_ENV, direnvEnv)
         return environment
     }
 
