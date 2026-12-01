@@ -11,7 +11,9 @@ import com.intellij.javascript.nodejs.execution.AbstractNodeTargetRunProfile
 import com.intellij.javascript.nodejs.execution.NodeTargetRun
 import com.intellij.javascript.nodejs.execution.runConfiguration.AbstractNodeRunConfigurationExtension
 import com.intellij.javascript.nodejs.execution.runConfiguration.NodeRunConfigurationLaunchSession
+import com.intellij.lang.javascript.buildTools.npm.rc.NpmRunConfiguration
 import com.intellij.openapi.options.SettingsEditor
+import com.jetbrains.nodejs.run.NodeJsRunConfiguration
 import org.jdom.Element
 import java.io.File
 
@@ -49,8 +51,15 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
         }
     }
 
-    private fun nodeWorkDir(configuration: AbstractNodeTargetRunProfile): File =
-        DirenvRunConfigurationExtension.resolveWorkDir(null, configuration.project.basePath)
+    // RC 종류별 작업 디렉토리 후보. 후보가 null·빈 값·없는 디렉토리면 resolveWorkDir가 project basePath로 대체한다
+    private fun nodeWorkDir(configuration: AbstractNodeTargetRunProfile): File {
+        val candidate = when (configuration) {
+            is NodeJsRunConfiguration -> configuration.workingDirectory
+            is NpmRunConfiguration -> packageJsonDir(configuration.runSettings.packageJsonSystemDependentPath)
+            else -> null
+        }
+        return DirenvRunConfigurationExtension.resolveWorkDir(candidate, configuration.project.basePath)
+    }
 
     companion object {
         // Direnv가 켜진 RC만 세션을 만든다. null이면 IDE가 건너뛴다
@@ -65,6 +74,11 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
         }
 
         // direnv 변수 위에 RC env를 덮는다(RC 우선). 부모 env 전달 여부와 env 파일 설정은 with(Map)이 그대로 유지한다
+        // npm RC의 package.json 경로를 그 상위 디렉토리로 바꾼다. 경로가 없으면 null을 돌려 basePath 대체 규칙에 맡긴다
+        @JvmStatic
+        internal fun packageJsonDir(packageJsonPath: String?): String? =
+            packageJsonPath?.takeIf { it.isNotBlank() }?.let { File(it).parent }
+
         @JvmStatic
         internal fun withDirenv(current: EnvironmentVariablesData, direnvEnv: Map<String, String>): EnvironmentVariablesData =
             current.with(DirenvRunConfigurationExtension.mergeEnvironment(direnvEnv, current.envs))

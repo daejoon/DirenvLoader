@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import java.io.File
 
 class DirenvNodeRunConfigurationExtensionTest {
 
@@ -14,6 +15,21 @@ class DirenvNodeRunConfigurationExtensionTest {
     fun sessionFor_disabled_returnsNull() {
         assertNull(DirenvNodeRunConfigurationExtension.sessionFor(DirenvSettings(false, false)) {})
         assertNull(DirenvNodeRunConfigurationExtension.sessionFor(null) {})
+    }
+
+    // npm RC는 package.json이 있는 디렉토리에서 direnv를 실행한다
+    @Test
+    fun packageJsonDir_packageJsonPath_returnsParentDirectory() {
+        val path = File("/work/app/package.json").path
+
+        assertEquals(File("/work/app").path, DirenvNodeRunConfigurationExtension.packageJsonDir(path))
+    }
+
+    // package.json 경로가 없거나 비어 있으면 후보가 없어 resolveWorkDir가 project basePath로 대체한다
+    @Test
+    fun packageJsonDir_nullOrBlank_returnsNull() {
+        assertNull(DirenvNodeRunConfigurationExtension.packageJsonDir(null))
+        assertNull(DirenvNodeRunConfigurationExtension.packageJsonDir(" "))
     }
 
     // direnv 변수를 넣되 RC env에 같은 키가 있으면 RC 값을 유지한다
