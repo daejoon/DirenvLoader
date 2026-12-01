@@ -1,0 +1,3 @@
+<idea-plugin>
+    <!-- Gradle Run Configuration·Gradle 위임 실행 direnv 주입 (Gradle 플러그인이 있을 때만 로드) -->
+</idea-plugin>
