@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 9 / 38 완료
+> 진행: 10 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -79,7 +79,7 @@
   - 파일: `DirenvGradleRunConfigurationExtension.kt`(신규)
   - 변경: 작업 디렉토리는 `resolveWorkDir(settings.externalProjectPath, basePath, moduleContentRoots)`로 정한다.
   - 검증: `AC-1`, `AC-10`, `AC-11`, spec 변경 2 성공 조건 6(RC XML에 direnv 변수 없음)
-- [ ] **B-4** `DirenvGradleTaskManagerExtension.configureTasks`는 `DIRENV_ENV_KEY` 값 중 `mergeAbsent` 결과를 `settings.addEnvironmentVariable`로 넣는다.
+- [x] **B-4** `DirenvGradleTaskManagerExtension.configureTasks`는 `DIRENV_ENV_KEY` 값 중 `mergeAbsent` 결과를 `settings.addEnvironmentVariable`로 넣는다.
   - 파일: `DirenvGradleTaskManagerExtension.kt`
   - 검증: `AC-1`, `AC-2`, `AC-8`, `AC-9`(Gradle 탭 1개 — Java 확장 탭만 남음)
 - [ ] **B-5** `DirenvGradleDelegateEnvironmentProvider`는 Direnv를 켠 Java RC의 위임 실행에서 다른 provider가 만든 임시 Gradle RC에 `DIRENV_ENV_KEY`를 둔다.

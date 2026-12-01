@@ -4,4 +4,7 @@
         <externalSystem.runConfigurationEx
                 implementation="com.ddoong2.direnvloader.gradle.DirenvGradleRunConfigurationExtension"/>
     </extensions>
+    <extensions defaultExtensionNs="org.jetbrains.plugins.gradle">
+        <taskManager implementation="com.ddoong2.direnvloader.gradle.DirenvGradleTaskManagerExtension"/>
+    </extensions>
 </idea-plugin>
