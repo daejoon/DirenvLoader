@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 14 / 38 완료
+> 진행: 15 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -103,10 +103,10 @@
   - 파일: `DirenvMavenExecutionConfiguratorProvider.kt`
   - 변경: 작업 디렉토리는 `resolveWorkDir(runnerParameters.workingDirPath, basePath, emptyList())`로 정한다.
   - 검증: `AC-4`, `AC-5`(레거시 방식은 A-1 이후 기존 Java 확장으로 동작), `AC-10`
-- [ ] **C-4** configurator는 원격 target이면 env를 넣지 않고 정보 알림을 한 번 띄운다.
-  - 파일: `DirenvMavenExecutionConfiguratorProvider.kt`
+- [x] **C-4** configurator는 원격 target이면 env를 넣지 않고 정보 알림을 한 번 띄운다.
+  - 파일: `DirenvMavenExecutionConfiguratorProvider.kt`, `DirenvMavenRemoteTargetListener.kt`(신규), `direnv-maven.xml`
   - 검증: spec 변경 4의 원격 target 규칙
-  - 결과: 부분 충족 · 원격 target이면 `MavenRunConfiguration.getState`가 `MavenTargetShCommandLineState`를 쓰고 이 상태는 configurator 확장점을 호출하지 않는다(IU 2026.1.5 바이트코드). 그래서 direnv 변수는 들어가지 않지만, 정보 알림을 띄울 확장 지점이 없어 알림은 구현하지 못했다.
+  - 결과: 충족 · 원격 target이면 `MavenRunConfiguration.getState`가 `MavenTargetShCommandLineState`를 쓰고 이 상태는 configurator 확장점을 호출하지 않아 direnv 변수가 들어가지 않는다(IU 2026.1.5 바이트코드). 알림은 `ExecutionListener.processStarting`에서 `getState`와 같은 조건(`maven.use.scripts`·`LocalTargetEnvironmentRequest`)으로 원격 스크립트 실행을 가려 한 번 띄운다. 판정 함수는 `DirenvMavenRemoteTargetListenerTest`가 확인한다.
 
 ## Lane D: Node
 

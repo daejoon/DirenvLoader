@@ -5,4 +5,9 @@
         <runner.executionConfigurator
                 implementation="com.ddoong2.direnvloader.maven.DirenvMavenExecutionConfiguratorProvider"/>
     </extensions>
+    <!-- 원격 target 스크립트 방식 실행은 configurator를 거치지 않으므로 실행 시작 시점에 미지원 알림을 띄운다 -->
+    <projectListeners>
+        <listener class="com.ddoong2.direnvloader.maven.DirenvMavenRemoteTargetListener"
+                  topic="com.intellij.execution.ExecutionListener"/>
+    </projectListeners>
 </idea-plugin>

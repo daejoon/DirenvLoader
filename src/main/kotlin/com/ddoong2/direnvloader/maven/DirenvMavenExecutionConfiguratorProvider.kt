@@ -13,7 +13,8 @@ import org.jetbrains.idea.maven.execution.run.MavenExecutionConfiguratorProvider
 
 // Maven 스크립트 방식(maven.use.scripts=true, 2026.1 기본값) 실행 env에 direnv 변수를 넣는다.
 // JVM 방식(maven.use.scripts=false)은 MavenCommandLineState가 updateJavaParameters를 호출하므로 기존 Java 확장이 처리한다.
-// 원격 target이면 IDE가 MavenTargetShCommandLineState를 쓰고 이 확장점을 호출하지 않으므로 direnv 변수가 들어가지 않는다
+// 원격 target이면 IDE가 MavenTargetShCommandLineState를 쓰고 이 확장점을 호출하지 않으므로 direnv 변수가 들어가지 않는다.
+// 그 실행의 미지원 알림은 DirenvMavenRemoteTargetListener가 띄운다
 class DirenvMavenExecutionConfiguratorProvider : MavenExecutionConfiguratorProvider {
 
     override fun createConfigurator(environment: ExecutionEnvironment, myConfiguration: MavenRunConfiguration): MavenExecutionConfigurator? {
