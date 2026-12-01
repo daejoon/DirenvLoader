@@ -1,0 +1,4 @@
+<idea-plugin>
+    <!-- Maven Run Configuration direnv 주입 (Maven 플러그인이 있을 때만 로드).
+         JVM 방식(maven.use.scripts=false)은 기존 Java 확장(updateJavaParameters)이 처리한다 -->
+</idea-plugin>
