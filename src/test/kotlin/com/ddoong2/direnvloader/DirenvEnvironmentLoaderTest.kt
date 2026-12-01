@@ -1,6 +1,8 @@
 package com.ddoong2.direnvloader
 
+import com.intellij.execution.ExecutionException
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import java.io.File
 
@@ -79,5 +81,71 @@ class DirenvEnvironmentLoaderTest {
         val result = DirenvEnvironmentLoader.run(DirenvSettings(true, false), workDir, cli)
 
         assertEquals(DirenvLoadResult.Failed("direnv export failed (exit code 1): boom"), result)
+    }
+
+    // load: 성공하면 변수 맵을 돌려주고 결과를 알림으로 보고한다
+    @Test
+    fun load_loaded_returnsEnvAndReports() {
+        val reported = mutableListOf<DirenvLoadResult>()
+
+        val env = DirenvEnvironmentLoader.load(DirenvSettings(true, false), workDir, FakeCli(env = mapOf("FOO" to "bar"))) { reported += it }
+
+        assertEquals(mapOf("FOO" to "bar"), env)
+        assertEquals(listOf<DirenvLoadResult>(DirenvLoadResult.Loaded(mapOf("FOO" to "bar"))), reported)
+    }
+
+    // load: 미설치면 알림 후 ExecutionException으로 실행을 중단시킨다
+    @Test
+    fun load_notInstalled_reportsAndThrows() {
+        val reported = mutableListOf<DirenvLoadResult>()
+
+        assertThrows(ExecutionException::class.java) {
+            DirenvEnvironmentLoader.load(DirenvSettings(true, false), workDir, FakeCli(installed = false)) { reported += it }
+        }
+        assertEquals(listOf<DirenvLoadResult>(DirenvLoadResult.NotInstalled), reported)
+    }
+
+    // load: blocked면 알림 후 ExecutionException으로 실행을 중단시킨다
+    @Test
+    fun load_blocked_reportsAndThrows() {
+        val reported = mutableListOf<DirenvLoadResult>()
+        val cli = FakeCli(exportError = DirenvBlockedException(".envrc is blocked"))
+
+        val error = assertThrows(ExecutionException::class.java) {
+            DirenvEnvironmentLoader.load(DirenvSettings(true, false), workDir, cli) { reported += it }
+        }
+        assertEquals(".envrc is blocked", error.message)
+        assertEquals(listOf<DirenvLoadResult>(DirenvLoadResult.Blocked(".envrc is blocked")), reported)
+    }
+
+    // load: 명령 실패면 알림 후 ExecutionException으로 실행을 중단시킨다
+    @Test
+    fun load_failed_reportsAndThrows() {
+        val cli = FakeCli(exportError = DirenvException("boom"))
+
+        val error = assertThrows(ExecutionException::class.java) {
+            DirenvEnvironmentLoader.load(DirenvSettings(true, false), workDir, cli) {}
+        }
+        assertEquals("boom", error.message)
+    }
+
+    // loadOrEmpty: 실패해도 예외 없이 알림만 하고 빈 맵을 돌려준다 (Maven 스크립트 방식)
+    @Test
+    fun loadOrEmpty_blocked_reportsAndReturnsEmpty() {
+        val reported = mutableListOf<DirenvLoadResult>()
+        val cli = FakeCli(exportError = DirenvBlockedException(".envrc is blocked"))
+
+        val env = DirenvEnvironmentLoader.loadOrEmpty(DirenvSettings(true, false), workDir, cli) { reported += it }
+
+        assertEquals(emptyMap<String, String>(), env)
+        assertEquals(listOf<DirenvLoadResult>(DirenvLoadResult.Blocked(".envrc is blocked")), reported)
+    }
+
+    // loadOrEmpty: 성공하면 변수 맵을 돌려준다
+    @Test
+    fun loadOrEmpty_loaded_returnsEnv() {
+        val env = DirenvEnvironmentLoader.loadOrEmpty(DirenvSettings(true, false), workDir, FakeCli(env = mapOf("FOO" to "bar"))) {}
+
+        assertEquals(mapOf("FOO" to "bar"), env)
     }
 }
