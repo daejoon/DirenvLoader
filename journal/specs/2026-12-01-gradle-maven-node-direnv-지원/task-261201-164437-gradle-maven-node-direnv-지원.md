@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 0 / 37 완료
+> 진행: 2 / 37 완료
 
 ## 이 문서를 읽는 법
 
@@ -25,8 +25,10 @@
 
 > **선행 조건:** 없음 (첫 Lane 시작 전)
 
-- [ ] **S-1** 확인: 작업자는 `MavenShCommandLineState.applyCharset`이 돌려주는 env 맵이 수정 가능한 맵인지 IU 2026.1.5 바이트코드로 확인한다(spec 변경 4 리스크).
-- [ ] **S-2** 확인: 작업자는 `org.jetbrains.plugins.gradle.executionEnvironmentProvider` 확장점이 `order="first"` 등록을 따르고, 첫 번째로 `isApplicable`이 `true`인 provider를 쓰는지 바이트코드로 확인한다(spec 변경 3 리스크).
+- [x] **S-1** 확인: 작업자는 `MavenShCommandLineState.applyCharset`이 돌려주는 env 맵이 수정 가능한 맵인지 IU 2026.1.5 바이트코드로 확인한다(spec 변경 4 리스크).
+  - 결과: 확인 · `getEnv`가 `java.util.HashMap`을 만들고 `applyCharset`가 같은 맵에 `put` 후 반환한다(IU 2026.1.5 `MavenShCommandLineState`). 맵에는 IDE가 `JAVA_HOME`·`MAVEN_OPTS`·`MAVEN_BASEDIR`를 넣는다.
+- [x] **S-2** 확인: 작업자는 `org.jetbrains.plugins.gradle.executionEnvironmentProvider` 확장점이 `order="first"` 등록을 따르고, 첫 번째로 `isApplicable`이 `true`인 provider를 쓰는지 바이트코드로 확인한다(spec 변경 3 리스크).
+  - 결과: 확인 · `GradleProjectTaskRunner.createExecutionEnvironment`는 `EP_NAME.findFirstSafe { it.isApplicable(task) }`로 첫 번째 적용 가능 provider를 쓴다(IU 2026.1.5).
 
 ## 실행 가이드
 
