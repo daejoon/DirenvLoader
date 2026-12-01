@@ -1,6 +1,6 @@
 # 🔵 Spec · Gradle·Maven·Node Run Configuration direnv 지원
 
-> 관련 문서: [← 요구사항](./clarify-261201-163304-gradle-maven-node-direnv-지원.md)
+> 관련 문서: [← 요구사항](./clarify-261201-163304-gradle-maven-node-direnv-지원.md) · [구현 Plan →](./plan-261201-164436-gradle-maven-node-direnv-지원.md)
 
 > 날짜: 2026-12-01
 > 브랜치: main
