@@ -1,6 +1,10 @@
 package com.ddoong2.direnvloader
 
+import com.intellij.execution.application.ApplicationConfiguration
+import com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -8,6 +12,18 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 class DirenvRunConfigurationExtensionTest {
+
+    // Gradle 등 External System RC는 Java 플러그인 브리지가 빈 JavaParameters로 호출하므로 direnv를 실행하지 않는다
+    @Test
+    fun isJavaBridgeCall_externalSystemConfiguration_returnsTrue() {
+        assertTrue(DirenvRunConfigurationExtension.isJavaBridgeCall(ExternalSystemRunConfiguration::class.java))
+    }
+
+    // Application RC는 updateJavaParameters에서 직접 주입한다
+    @Test
+    fun isJavaBridgeCall_applicationConfiguration_returnsFalse() {
+        assertFalse(DirenvRunConfigurationExtension.isJavaBridgeCall(ApplicationConfiguration::class.java))
+    }
 
     // RC working directory가 존재하는 디렉토리면 basePath 대신 그 경로 사용 (workspace 하위 프로젝트)
     @Test

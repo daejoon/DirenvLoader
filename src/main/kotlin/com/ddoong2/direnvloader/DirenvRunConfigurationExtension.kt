@@ -7,6 +7,7 @@ import com.intellij.execution.configurations.ModuleBasedConfiguration
 import com.intellij.execution.configurations.RunConfigurationBase
 import com.intellij.execution.configurations.RunnerSettings
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration
 import com.intellij.openapi.options.SettingsEditor
 import com.intellij.openapi.roots.ModuleRootManager
 import com.intellij.openapi.util.Computable
@@ -53,7 +54,7 @@ class DirenvRunConfigurationExtension : RunConfigurationExtension() {
         runnerSettings: RunnerSettings?,
     ) {
         val settings = configuration.getCopyableUserData(DirenvSettings.KEY)
-        if (settings == null || !settings.enabled) {
+        if (settings == null || !settings.enabled || isJavaBridgeCall(configuration.javaClass)) {
             return
         }
 
@@ -78,6 +79,12 @@ class DirenvRunConfigurationExtension : RunConfigurationExtension() {
         private const val SERIALIZATION_ID = "com.ddoong2.direnvloader"
         private const val ATTR_ENABLED = "direnv-enabled"
         private const val ATTR_TRUST = "direnv-trust"
+
+        // Java 플러그인의 ExternalSystemRunConfigurationJavaExtension은 Gradle RC 실행 때 빈 JavaParameters로
+        // updateJavaParameters를 호출하고 VM 옵션만 복사한다. env는 버려지므로 이 호출에서는 direnv를 실행하지 않는다
+        @JvmStatic
+        internal fun isJavaBridgeCall(configurationClass: Class<*>): Boolean =
+            ExternalSystemRunConfiguration::class.java.isAssignableFrom(configurationClass)
 
         // 환경변수 병합: direnv 값을 기본으로, RC 설정값이 우선
         @JvmStatic
