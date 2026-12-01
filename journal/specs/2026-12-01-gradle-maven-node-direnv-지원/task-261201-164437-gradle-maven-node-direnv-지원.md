@@ -5,7 +5,7 @@
 > 날짜: 2026-12-01
 > 브랜치: `feature/gradle-maven-node-direnv`
 > 목표: Direnv를 켠 Gradle·Maven·Node Run Configuration의 실행 프로세스가 `.envrc` 환경변수를 받는다.
-> 진행: 13 / 38 완료
+> 진행: 14 / 38 완료
 
 ## 이 문서를 읽는 법
 
@@ -99,7 +99,7 @@
 - [x] **C-2** `overrideExceptRc(env, direnvEnv, rcEnv)`는 RC env에 없는 direnv 키를 env 맵에 덮어쓴다.
   - 파일: `DirenvMavenExecutionConfiguratorProvider.kt`(신규, companion의 `internal` 함수)
   - 검증: 단위 테스트(셸 env 덮어쓰기, RC env 유지), `AC-8`, spec 변경 4 성공 조건 4
-- [ ] **C-3** `DirenvMavenExecutionConfiguratorProvider.createConfigurator`는 Direnv가 켜져 있으면 `loadOrEmpty` 결과로 `overrideExceptRc`를 호출하는 configurator를 돌려준다.
+- [x] **C-3** `DirenvMavenExecutionConfiguratorProvider.createConfigurator`는 Direnv가 켜져 있으면 `loadOrEmpty` 결과로 `overrideExceptRc`를 호출하는 configurator를 돌려준다.
   - 파일: `DirenvMavenExecutionConfiguratorProvider.kt`
   - 변경: 작업 디렉토리는 `resolveWorkDir(runnerParameters.workingDirPath, basePath, emptyList())`로 정한다.
   - 검증: `AC-4`, `AC-5`(레거시 방식은 A-1 이후 기존 Java 확장으로 동작), `AC-10`

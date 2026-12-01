@@ -1,9 +1,29 @@
 package com.ddoong2.direnvloader.maven
 
+import com.ddoong2.direnvloader.DirenvSettings
+import com.intellij.execution.configurations.ParametersList
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class DirenvMavenExecutionConfiguratorProviderTest {
+
+    // Direnv가 꺼진 RC는 configurator를 만들지 않아 direnv를 실행하지 않는다
+    @Test
+    fun configuratorFor_disabled_returnsNull() {
+        assertNull(DirenvMavenExecutionConfiguratorProvider.configuratorFor(DirenvSettings(false, false)) {})
+    }
+
+    // Direnv가 켜진 RC는 Maven이 넘긴 env 맵을 고치는 configurator를 돌려준다
+    @Test
+    fun configuratorFor_enabled_appliesToMavenEnv() {
+        val env = mutableMapOf("PATH" to "/usr/bin")
+        val configurator = DirenvMavenExecutionConfiguratorProvider.configuratorFor(DirenvSettings(true, false)) { it["FOO"] = "bar" }
+
+        configurator!!.configureParameters(env, ParametersList())
+
+        assertEquals(mapOf("PATH" to "/usr/bin", "FOO" to "bar"), env)
+    }
 
     // 로그인 셸에서 물려받은 값은 direnv 값으로 덮어쓴다(셸보다 .envrc가 우선)
     @Test
