@@ -62,16 +62,17 @@ class DirenvRunConfigurationExtension : RunConfigurationExtension() {
         params.env = mergeEnvironment(direnvEnv, params.env)
     }
 
-    // RC에 지정된 모듈의 content root 경로 (모듈 미지정·dispose 시 빈 목록)
-    private fun moduleContentRoots(configuration: RunConfigurationBase<*>): List<String> {
-        val module = (configuration as? ModuleBasedConfiguration<*, *>)?.configurationModule?.module ?: return emptyList()
-        // ReadAction.compute는 2026.1부터 deprecated이고 대체 API(computeBlocking)는 251에 없어, 두 버전 모두 있는 API를 쓴다
-        return ApplicationManager.getApplication().runReadAction(Computable {
-            if (module.isDisposed) emptyList() else ModuleRootManager.getInstance(module).contentRoots.map { it.path }
-        })
-    }
-
     companion object {
+        // RC에 지정된 모듈의 content root 경로 (모듈 미지정·dispose 시 빈 목록)
+        @JvmStatic
+        internal fun moduleContentRoots(configuration: RunConfigurationBase<*>): List<String> {
+            val module = (configuration as? ModuleBasedConfiguration<*, *>)?.configurationModule?.module ?: return emptyList()
+            // ReadAction.compute는 2026.1부터 deprecated이고 대체 API(computeBlocking)는 251에 없어, 두 버전 모두 있는 API를 쓴다
+            return ApplicationManager.getApplication().runReadAction(Computable {
+                if (module.isDisposed) emptyList() else ModuleRootManager.getInstance(module).contentRoots.map { it.path }
+            })
+        }
+
         private const val SERIALIZATION_ID = "com.ddoong2.direnvloader"
 
         // Java 플러그인의 ExternalSystemRunConfigurationJavaExtension은 Gradle RC 실행 때 빈 JavaParameters로
