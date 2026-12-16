@@ -8,16 +8,12 @@ object DirenvSettingsSerializer {
     private const val ATTR_ENABLED = "direnv-enabled"
     private const val ATTR_TRUST = "direnv-trust"
 
-    fun read(element: Element): DirenvSettings =
-        DirenvSettings(
-            enabled = element.getAttributeValue(ATTR_ENABLED, "false").toBoolean(),
-            trust = element.getAttributeValue(ATTR_TRUST, "false").toBoolean(),
-        )
+    fun read(element: Element): DirenvSettings = DirenvSettings(
+        enabled = element.getAttributeValue(ATTR_ENABLED, "false").toBoolean(),
+        trust = element.getAttributeValue(ATTR_TRUST, "false").toBoolean(),
+    )
 
-    fun write(
-        settings: DirenvSettings?,
-        element: Element,
-    ) {
+    fun write(settings: DirenvSettings?, element: Element) {
         settings ?: return
         element.setAttribute(ATTR_ENABLED, settings.enabled.toString())
         element.setAttribute(ATTR_TRUST, settings.trust.toString())

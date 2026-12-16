@@ -18,17 +18,11 @@ import java.io.File
 class DirenvRunConfigurationExtension : RunConfigurationExtension() {
     override fun getSerializationId(): String = SERIALIZATION_ID
 
-    override fun readExternal(
-        runConfiguration: RunConfigurationBase<*>,
-        element: Element,
-    ) {
+    override fun readExternal(runConfiguration: RunConfigurationBase<*>, element: Element) {
         runConfiguration.putCopyableUserData(DirenvSettings.KEY, DirenvSettingsSerializer.read(element))
     }
 
-    override fun writeExternal(
-        runConfiguration: RunConfigurationBase<*>,
-        element: Element,
-    ) {
+    override fun writeExternal(runConfiguration: RunConfigurationBase<*>, element: Element) {
         DirenvSettingsSerializer.write(runConfiguration.getCopyableUserData(DirenvSettings.KEY), element)
     }
 
@@ -36,10 +30,7 @@ class DirenvRunConfigurationExtension : RunConfigurationExtension() {
 
     override fun isApplicableFor(configuration: RunConfigurationBase<*>): Boolean = true
 
-    override fun isEnabledFor(
-        applicableConfiguration: RunConfigurationBase<*>,
-        runnerSettings: RunnerSettings?,
-    ): Boolean {
+    override fun isEnabledFor(applicableConfiguration: RunConfigurationBase<*>, runnerSettings: RunnerSettings?): Boolean {
         val settings = applicableConfiguration.getCopyableUserData(DirenvSettings.KEY)
         return settings?.enabled == true
     }
@@ -90,19 +81,13 @@ class DirenvRunConfigurationExtension : RunConfigurationExtension() {
 
         // 환경변수 병합: direnv 값을 기본으로, RC 설정값이 우선
         @JvmStatic
-        internal fun mergeEnvironment(
-            direnvEnv: Map<String, String>,
-            rcEnv: Map<String, String>,
-        ): Map<String, String> = LinkedHashMap(direnvEnv).apply { putAll(rcEnv) }
+        internal fun mergeEnvironment(direnvEnv: Map<String, String>, rcEnv: Map<String, String>): Map<String, String> =
+            LinkedHashMap(direnvEnv).apply { putAll(rcEnv) }
 
         // direnv 작업 디렉토리 결정: RC working directory → project basePath → user.dir
         // Multi-Project Workspace에서는 basePath가 workspace 폴더라 하위 프로젝트 .envrc를 찾지 못하므로 RC 값을 우선함
         @JvmStatic
-        internal fun resolveWorkDir(
-            workingDirectory: String?,
-            basePath: String?,
-            moduleContentRoots: List<String> = emptyList(),
-        ): File {
+        internal fun resolveWorkDir(workingDirectory: String?, basePath: String?, moduleContentRoots: List<String> = emptyList()): File {
             val baseDir = basePath?.let(::File)
             var resolved = baseDir
             if (workingDirectory != null) {

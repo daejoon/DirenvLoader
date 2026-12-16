@@ -52,26 +52,21 @@ class DirenvGradleRunConfigurationExtension : ExternalSystemRunConfigurationExte
             remote: Boolean = false,
             notifyRemote: () -> Unit = {},
             load: (DirenvSettings) -> Map<String, String>,
-        ): Map<String, String>? =
-            when {
-                settings == null -> current
-                !settings.enabled -> null
-                // 원격 target에는 로컬 .envrc 값을 넣지 않으므로(로컬 실행에만 적용) direnv도 실행하지 않는다
-                remote -> {
-                    notifyRemote()
-                    null
-                }
-                else -> load(settings)
+        ): Map<String, String>? = when {
+            settings == null -> current
+            !settings.enabled -> null
+            // 원격 target에는 로컬 .envrc 값을 넣지 않으므로(로컬 실행에만 적용) direnv도 실행하지 않는다
+            remote -> {
+                notifyRemote()
+                null
             }
+            else -> load(settings)
+        }
 
         // IDE가 실행 직전에 원격 실행을 가르는 것과 같은 판정(ExternalSystemRunnableState의 ExternalSystemExecutionAware.isRemoteRun)
         @JvmStatic
-        internal fun isRemoteRun(
-            configuration: ExternalSystemRunConfiguration,
-            project: Project,
-        ): Boolean =
-            ExternalSystemExecutionAware
-                .getExtensions(configuration.settings.externalSystemId)
-                .any { it.isRemoteRun(configuration, project) }
+        internal fun isRemoteRun(configuration: ExternalSystemRunConfiguration, project: Project): Boolean = ExternalSystemExecutionAware
+            .getExtensions(configuration.settings.externalSystemId)
+            .any { it.isRemoteRun(configuration, project) }
     }
 }

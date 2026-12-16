@@ -25,17 +25,11 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
     // Java RC와 같은 ID·속성으로 저장한다(spec 변경 5 제약)
     override fun getSerializationId(): String = DirenvRunConfigurationExtension.SERIALIZATION_ID
 
-    override fun readExternal(
-        runConfiguration: AbstractNodeTargetRunProfile,
-        element: Element,
-    ) {
+    override fun readExternal(runConfiguration: AbstractNodeTargetRunProfile, element: Element) {
         runConfiguration.putCopyableUserData(DirenvSettings.KEY, DirenvSettingsSerializer.read(element))
     }
 
-    override fun writeExternal(
-        runConfiguration: AbstractNodeTargetRunProfile,
-        element: Element,
-    ) {
+    override fun writeExternal(runConfiguration: AbstractNodeTargetRunProfile, element: Element) {
         DirenvSettingsSerializer.write(runConfiguration.getCopyableUserData(DirenvSettings.KEY), element)
     }
 
@@ -78,10 +72,7 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
     companion object {
         // Direnv가 켜진 RC만 세션을 만든다. null이면 IDE가 건너뛴다
         @JvmStatic
-        internal fun sessionFor(
-            settings: DirenvSettings?,
-            apply: (NodeTargetRun) -> Unit,
-        ): NodeRunConfigurationLaunchSession? {
+        internal fun sessionFor(settings: DirenvSettings?, apply: (NodeTargetRun) -> Unit): NodeRunConfigurationLaunchSession? {
             if (settings?.enabled != true) {
                 return null
             }
@@ -112,9 +103,7 @@ class DirenvNodeRunConfigurationExtension : AbstractNodeRunConfigurationExtensio
         }
 
         @JvmStatic
-        internal fun withDirenv(
-            current: EnvironmentVariablesData,
-            direnvEnv: Map<String, String>,
-        ): EnvironmentVariablesData = current.with(DirenvRunConfigurationExtension.mergeEnvironment(direnvEnv, current.envs))
+        internal fun withDirenv(current: EnvironmentVariablesData, direnvEnv: Map<String, String>): EnvironmentVariablesData =
+            current.with(DirenvRunConfigurationExtension.mergeEnvironment(direnvEnv, current.envs))
     }
 }

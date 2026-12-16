@@ -47,18 +47,14 @@ class DirenvGradleDelegateEnvironmentProvider : GradleExecutionEnvironmentProvid
         return environment
     }
 
-    private fun delegateFor(task: ExecuteRunConfigurationTask): GradleExecutionEnvironmentProvider? =
-        selectDelegate(
-            GradleExecutionEnvironmentProvider.EP_NAME.extensionList,
-            isSelf = { it is DirenvGradleDelegateEnvironmentProvider },
-            isApplicable = { it.isApplicable(task) },
-        )
+    private fun delegateFor(task: ExecuteRunConfigurationTask): GradleExecutionEnvironmentProvider? = selectDelegate(
+        GradleExecutionEnvironmentProvider.EP_NAME.extensionList,
+        isSelf = { it is DirenvGradleDelegateEnvironmentProvider },
+        isApplicable = { it.isApplicable(task) },
+    )
 
     // 원래 Java RC와 같은 규칙: RC working directory(매크로 확장) → project basePath → 모듈 content root
-    private fun workDir(
-        project: Project,
-        runProfile: RunProfile,
-    ): File {
+    private fun workDir(project: Project, runProfile: RunProfile): File {
         val module = (runProfile as? ModuleBasedConfiguration<*, *>)?.configurationModule?.module
         val workingDirectory = (runProfile as? CommonProgramRunConfigurationParameters)
             ?.let { ProgramParametersUtil.getWorkingDir(it, project, module) }
@@ -74,10 +70,7 @@ class DirenvGradleDelegateEnvironmentProvider : GradleExecutionEnvironmentProvid
 
         // GradleProjectTaskRunner와 같은 규칙(첫 번째 적용 가능 provider)으로 고르되 자기 자신은 뺀다
         @JvmStatic
-        internal fun <T> selectDelegate(
-            providers: List<T>,
-            isSelf: (T) -> Boolean,
-            isApplicable: (T) -> Boolean,
-        ): T? = providers.firstOrNull { !isSelf(it) && isApplicable(it) }
+        internal fun <T> selectDelegate(providers: List<T>, isSelf: (T) -> Boolean, isApplicable: (T) -> Boolean): T? =
+            providers.firstOrNull { !isSelf(it) && isApplicable(it) }
     }
 }

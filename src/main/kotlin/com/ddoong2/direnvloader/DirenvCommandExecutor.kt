@@ -58,20 +58,15 @@ object DirenvCommandExecutor {
 
     // direnv 설치 여부 확인
     @JvmStatic
-    fun isDirenvInstalled(): Boolean =
-        try {
-            execute("version", null, null).exitCode == 0
-        } catch (_: DirenvException) {
-            false
-        }
+    fun isDirenvInstalled(): Boolean = try {
+        execute("version", null, null).exitCode == 0
+    } catch (_: DirenvException) {
+        false
+    }
 
     // direnv 명령 실행 공통 메서드 (EDT 또는 ReadAction 내부에서 호출되면 자동으로 백그라운드 스레드에서 실행)
     @Throws(DirenvException::class)
-    private fun execute(
-        command: String,
-        subCommand: String?,
-        workDir: File?,
-    ): ProcessOutput {
+    private fun execute(command: String, subCommand: String?, workDir: File?): ProcessOutput {
         try {
             val cmd = if (subCommand != null) {
                 GeneralCommandLine("direnv", command, subCommand)

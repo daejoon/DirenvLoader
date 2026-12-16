@@ -13,18 +13,14 @@ import javax.swing.Icon
 
 class DirenvGradleDelegateEnvironmentProviderTest {
     // 원래 RC를 대신하는 테스트용 RunProfile (RunConfigurationBase처럼 user data를 가진다)
-    private class FakeProfile(
-        settings: DirenvSettings?,
-    ) : UserDataHolderBase(),
+    private class FakeProfile(settings: DirenvSettings?) :
+        UserDataHolderBase(),
         RunProfile {
         init {
             putCopyableUserData(DirenvSettings.KEY, settings)
         }
 
-        override fun getState(
-            executor: Executor,
-            environment: ExecutionEnvironment,
-        ): RunProfileState? = null
+        override fun getState(executor: Executor, environment: ExecutionEnvironment): RunProfileState? = null
 
         override fun getName() = "fake"
 

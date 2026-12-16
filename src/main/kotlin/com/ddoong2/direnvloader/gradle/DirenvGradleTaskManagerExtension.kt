@@ -21,11 +21,7 @@ class DirenvGradleTaskManagerExtension : GradleTaskManagerExtension {
         apply(settings, remote) { id.findProject()?.let(DirenvNotifier::notifyRemoteTargetUnsupported) }
     }
 
-    internal fun apply(
-        settings: ExternalSystemExecutionSettings,
-        remote: Boolean,
-        notifyRemote: () -> Unit,
-    ) {
+    internal fun apply(settings: ExternalSystemExecutionSettings, remote: Boolean, notifyRemote: () -> Unit) {
         val direnvEnv = settings.getUserData(DirenvGradleKeys.DIRENV_ENV) ?: return
         if (remote) {
             notifyRemote()
@@ -38,9 +34,7 @@ class DirenvGradleTaskManagerExtension : GradleTaskManagerExtension {
     companion object {
         // RC env가 direnv 변수보다 우선하므로 RC env에 없는 키만 골라낸다
         @JvmStatic
-        internal fun mergeAbsent(
-            direnvEnv: Map<String, String>,
-            rcEnv: Map<String, String>,
-        ): Map<String, String> = direnvEnv.filterKeys { it !in rcEnv }
+        internal fun mergeAbsent(direnvEnv: Map<String, String>, rcEnv: Map<String, String>): Map<String, String> =
+            direnvEnv.filterKeys { it !in rcEnv }
     }
 }
