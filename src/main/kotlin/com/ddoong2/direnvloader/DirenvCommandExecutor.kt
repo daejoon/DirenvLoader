@@ -20,6 +20,7 @@ object DirenvCommandExecutor {
 
     // direnv export json 결과 JSON을 Map으로 파싱
     @JvmStatic
+    @Throws(DirenvException::class)
     internal fun parseExportJson(json: String?): Map<String, String> {
         if (json.isNullOrBlank()) {
             return emptyMap()
@@ -27,7 +28,7 @@ object DirenvCommandExecutor {
         return try {
             GSON.fromJson<Map<String, String>?>(json, MAP_TYPE) ?: emptyMap()
         } catch (e: JsonSyntaxException) {
-            throw RuntimeException("Failed to parse direnv JSON: ${e.message}", e)
+            throw DirenvException("Failed to parse direnv JSON: ${e.message}", e)
         }
     }
 
