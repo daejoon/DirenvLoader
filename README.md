@@ -1,7 +1,5 @@
 # <img src="src/main/resources/META-INF/pluginIcon_dark.svg" width="28" height="28" alt="Direnv Loader Icon"> Direnv Loader
 
-<!-- 🔧 Marketplace 퍼블리시 후 PLUGIN_ID를 실제 숫자 ID로 교체하세요 -->
-<!-- 🔧 GitHub Actions 워크플로우 추가 후 Build 배지의 워크플로우 이름을 맞춰주세요 -->
 ![Build](https://github.com/daejoon/DirenvLoader/workflows/Build/badge.svg)
 [![Version](https://img.shields.io/jetbrains/plugin/v/30187-direnv-loader.svg)](https://plugins.jetbrains.com/plugin/30187-direnv-loader)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/30187-direnv-loader.svg)](https://plugins.jetbrains.com/plugin/30187-direnv-loader)
@@ -75,6 +73,7 @@ Run Configuration 실행 시 환경변수는 다음 순서로 병합되며, **�
 
 ## Tech Stack
 
+- Kotlin
 - Java 17
 - Gradle Kotlin DSL
 - IntelliJ Platform Plugin SDK

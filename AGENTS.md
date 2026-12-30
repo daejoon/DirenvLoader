@@ -5,14 +5,13 @@
 ### Project Summary
 - 목적: IntelliJ 계열 IDE Run Configuration에 `direnv` 환경변수 주입을 제공하는 플러그인을 유지보수한다.
 - 구조: Gradle 단일 모듈 아키텍처를 사용한다.
-- 주요 기술 스택: Java 17, Gradle Kotlin DSL, IntelliJ Platform Plugin SDK (`org.jetbrains.intellij.platform`), JUnit 5.
+- 주요 기술 스택: Kotlin, Java 17, Gradle Kotlin DSL, IntelliJ Platform Plugin SDK (`org.jetbrains.intellij.platform`), JUnit 5.
 
 ### Operational Commands
 - 전체 빌드: `./gradlew build`
 - 전체 테스트: `./gradlew test`
 - 플러그인 실행(개발 IDE): `./gradlew runIde`
 - 플러그인 검증: `./gradlew verifyPlugin`
-- Plugin Verifier 실행: `./gradlew runPluginVerifier`
 - 배포 아카이브 생성: `./gradlew buildPlugin`
 
 ### 문서 위치
