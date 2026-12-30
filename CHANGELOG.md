@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.1
+
+### Fixed
+
+- Fix the missing error notification when the output of `direnv export json` cannot be parsed; the failure is now handled like any other direnv error
+
 ## 1.2.0
 
 ### Added
