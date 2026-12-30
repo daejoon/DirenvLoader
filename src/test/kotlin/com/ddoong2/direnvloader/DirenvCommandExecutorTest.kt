@@ -34,10 +34,10 @@ class DirenvCommandExecutorTest {
         assertTrue(DirenvCommandExecutor.parseExportJson("  ").isEmpty())
     }
 
-    // 잘못된 JSON은 RuntimeException 발생
+    // 잘못된 JSON은 DirenvException 발생 (DirenvEnvironmentLoader가 잡아 오류 알림으로 바꾼다)
     @Test
     fun `parseExportJson_invalidJson_throwsException`() {
-        assertThrows(RuntimeException::class.java) {
+        assertThrows(DirenvException::class.java) {
             DirenvCommandExecutor.parseExportJson("not json")
         }
     }
